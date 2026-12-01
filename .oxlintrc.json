@@ -4,6 +4,7 @@
   "overrides": [{ "files": ["src/__tests__/**"], "env": { "vitest": true } }],
   "plugins": ["eslint", "oxc", "typescript", "unicorn", "react", "nextjs", "jsx-a11y"],
   "rules": {
+    "eslint/no-unused-expressions": "error",
     "react/display-name": "error",
     "react/jsx-key": "error",
     "react/jsx-no-comment-textnodes": "error",
