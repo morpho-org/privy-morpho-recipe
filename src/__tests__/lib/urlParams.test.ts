@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+
 import { parseMarketParams, parseVaultParams } from '@/lib/urlParams';
 
 describe('parseMarketParams', () => {
@@ -69,6 +70,9 @@ describe('parseVaultParams', () => {
   });
 
   it('rejects address without 0x prefix', () => {
-    expect(parseVaultParams(['8453', 'ab'.repeat(20)])).toEqual({ chainId: 8453, vaultAddress: null });
+    expect(parseVaultParams(['8453', 'ab'.repeat(20)])).toEqual({
+      chainId: 8453,
+      vaultAddress: null,
+    });
   });
 });

@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
+import { describe, it, expect } from 'vitest';
+
 import { useTxLifecycle } from '@/hooks/useTxLifecycle';
 
 describe('useTxLifecycle', () => {
@@ -78,12 +79,9 @@ describe('useTxLifecycle', () => {
     const { result } = renderHook(() => useTxLifecycle());
 
     await act(async () => {
-      await result.current.executeTx(
-        { start: 'Go', error: 'Err' },
-        async ({ setStatus }) => {
-          setStatus('Done');
-        },
-      );
+      await result.current.executeTx({ start: 'Go', error: 'Err' }, async ({ setStatus }) => {
+        setStatus('Done');
+      });
     });
 
     // After executeTx resolves, isLoading should be false

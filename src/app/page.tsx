@@ -1,35 +1,41 @@
 'use client';
 
-import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Layers, Fuel, Mail, ArrowLeftRight, Activity } from 'lucide-react';
+import Link from 'next/link';
+
 import ProtocolStack from '../components/ProtocolStack';
 
 const features = [
   {
     icon: Layers,
     title: 'Batch Transactions',
-    description: 'Approve + Supply + Borrow in 1 click. Smart wallets combine multiple operations into a single atomic transaction.',
+    description:
+      'Approve + Supply + Borrow in 1 click. Smart wallets combine multiple operations into a single atomic transaction.',
   },
   {
     icon: Fuel,
     title: 'Gas Sponsorship',
-    description: 'Users never need ETH for gas. Paymaster-sponsored transactions remove the biggest onboarding barrier.',
+    description:
+      'Users never need ETH for gas. Paymaster-sponsored transactions remove the biggest onboarding barrier.',
   },
   {
     icon: Mail,
     title: 'Embedded Wallets',
-    description: 'Email login to DeFi lending in 30 seconds. No seed phrases, no extensions, no friction.',
+    description:
+      'Email login to DeFi lending in 30 seconds. No seed phrases, no extensions, no friction.',
   },
   {
     icon: ArrowLeftRight,
     title: 'Earn + Borrow',
-    description: 'Full Morpho protocol coverage. Vault deposits for yield, Markets for collateralized borrowing.',
+    description:
+      'Full Morpho protocol coverage. Vault deposits for yield, Markets for collateralized borrowing.',
   },
   {
     icon: Activity,
     title: 'Health Monitoring',
-    description: 'Server-side position monitoring with Privy server wallets. Track health factors and alert users before liquidation — 24/7 automated risk management.',
+    description:
+      'Server-side position monitoring with Privy server wallets. Track health factors and alert users before liquidation — 24/7 automated risk management.',
   },
 ];
 
@@ -77,7 +83,9 @@ export default function Home() {
         className="mt-20"
       >
         <h2 className="text-label mb-2">What You Can Build</h2>
-        <p className="text-xs text-muted-foreground mb-6">This recipe gives you the foundation to implement these features.</p>
+        <p className="text-xs text-muted-foreground mb-6">
+          This recipe gives you the foundation to implement these features.
+        </p>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {features.map((feature, i) => (
             <motion.div
@@ -88,10 +96,16 @@ export default function Home() {
               className="surface-card p-5 hover-lift group"
             >
               <div className="flex items-start gap-3">
-                <feature.icon className="text-muted-foreground mt-0.5 shrink-0" size={16} strokeWidth={1.5} />
+                <feature.icon
+                  className="text-muted-foreground mt-0.5 shrink-0"
+                  size={16}
+                  strokeWidth={1.5}
+                />
                 <div>
                   <h3 className="text-sm font-medium text-foreground mb-1">{feature.title}</h3>
-                  <p className="text-xs text-muted-foreground leading-relaxed">{feature.description}</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    {feature.description}
+                  </p>
                 </div>
               </div>
             </motion.div>

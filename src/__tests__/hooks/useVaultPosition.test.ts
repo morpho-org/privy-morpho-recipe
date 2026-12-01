@@ -1,5 +1,6 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+
 import { useVaultPosition } from '@/hooks/useVaultPosition';
 
 const mockSendBatchTransaction = vi.fn();
@@ -180,7 +181,11 @@ describe('useVaultPosition', () => {
 
     expect(mockVaultEntity.deposit).toHaveBeenCalled();
     expect(mockResolveRequirements).toHaveBeenCalled();
-    expect(mockSendBuiltTx).toHaveBeenCalledWith(mockWalletClient, mockSdkTx, expect.objectContaining({ id: 8453 }));
+    expect(mockSendBuiltTx).toHaveBeenCalledWith(
+      mockWalletClient,
+      mockSdkTx,
+      expect.objectContaining({ id: 8453 }),
+    );
     expect(result.current.positionAssets).toBe(1_000_000n);
     expect(result.current.status).toContain('Your position is now $1.00');
   });

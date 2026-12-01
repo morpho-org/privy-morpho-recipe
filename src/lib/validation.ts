@@ -1,4 +1,5 @@
 import { parseUnits } from 'viem';
+
 import { WAD, BORROW_SAFETY_BUFFER, BORROW_SAFETY_DIVISOR } from './constants';
 import { computeMaxBorrow, computeLTV, toAssetsUp, wMulDown, mulDivDown } from './morphoMath';
 
@@ -26,7 +27,6 @@ function parseInput(input: string, decimals: number): bigint | null {
     return null;
   }
 }
-
 
 export interface BorrowValidationInput {
   collateralAmount: string;
@@ -86,16 +86,23 @@ export function validateBorrowAction(input: BorrowValidationInput): ValidationRe
       }
 
       const maxBorrow = computeMaxBorrow(
-        totalCollateral, input.oraclePrice, input.marketLltv,
+        totalCollateral,
+        input.oraclePrice,
+        input.marketLltv,
         input.position?.borrowShares ?? 0n,
-        input.marketBorrowData.totalAssets, input.marketBorrowData.totalShares,
+        input.marketBorrowData.totalAssets,
+        input.marketBorrowData.totalShares,
       );
-      const safeBorrow = maxBorrow * BORROW_SAFETY_BUFFER / BORROW_SAFETY_DIVISOR;
+      const safeBorrow = (maxBorrow * BORROW_SAFETY_BUFFER) / BORROW_SAFETY_DIVISOR;
 
       if (borrowParsed > safeBorrow) {
         // Check if it's specifically over LLTV (not just over safe buffer)
         const currentBorrowed = input.position?.borrowShares
-          ? toAssetsUp(input.position.borrowShares, input.marketBorrowData.totalAssets, input.marketBorrowData.totalShares)
+          ? toAssetsUp(
+              input.position.borrowShares,
+              input.marketBorrowData.totalAssets,
+              input.marketBorrowData.totalShares,
+            )
           : 0n;
         const projectedBorrowed = currentBorrowed + borrowParsed;
         const projectedLTV = computeLTV(projectedBorrowed, totalCollateral, input.oraclePrice);
@@ -112,7 +119,6 @@ export function validateBorrowAction(input: BorrowValidationInput): ValidationRe
 
   return warnings.length > 0 ? { isValid: true, disabledReason: null, warnings } : VALID;
 }
-
 
 export interface RepayValidationInput {
   repayAmount: string;
@@ -171,7 +177,12 @@ export function validateRepayAction(input: RepayValidationInput): ValidationResu
     }
 
     // Check if withdrawing would make position unsafe (when there's still debt)
-    if (input.position.borrowShares > 0n && input.oraclePrice && input.oraclePrice > 0n && input.marketBorrowData) {
+    if (
+      input.position.borrowShares > 0n &&
+      input.oraclePrice &&
+      input.oraclePrice > 0n &&
+      input.marketBorrowData
+    ) {
       const projectedCollateral = input.position.collateral - withdrawParsed;
       const currentBorrowed = toAssetsUp(
         input.position.borrowShares,
@@ -180,9 +191,7 @@ export function validateRepayAction(input: RepayValidationInput): ValidationResu
       );
 
       // Account for repay reducing debt
-      const repayAssets = hasRepay
-        ? (parseInput(input.repayAmount, input.loanDecimals) ?? 0n)
-        : 0n;
+      const repayAssets = hasRepay ? (parseInput(input.repayAmount, input.loanDecimals) ?? 0n) : 0n;
       const projectedBorrowed = currentBorrowed > repayAssets ? currentBorrowed - repayAssets : 0n;
 
       if (projectedBorrowed > 0n && projectedCollateral > 0n) {
@@ -197,7 +206,6 @@ export function validateRepayAction(input: RepayValidationInput): ValidationResu
   return VALID;
 }
 
-
 export interface DepositValidationInput {
   depositAmount: string;
   assetDecimals: number;
@@ -208,7 +216,8 @@ export interface DepositValidationInput {
 
 export function validateDepositAction(input: DepositValidationInput): ValidationResult {
   if (!input.isConnected) return invalid('Connect wallet');
-  if (!input.depositAmount || parseFloat(input.depositAmount) <= 0) return invalid('Enter an amount');
+  if (!input.depositAmount || parseFloat(input.depositAmount) <= 0)
+    return invalid('Enter an amount');
 
   const parsed = parseInput(input.depositAmount, input.assetDecimals);
   if (!parsed) return invalid(`Invalid ${input.assetSymbol} amount`);
@@ -220,7 +229,6 @@ export function validateDepositAction(input: DepositValidationInput): Validation
   return VALID;
 }
 
-
 export interface WithdrawValidationInput {
   withdrawAmount: string;
   shares: bigint | null;
@@ -230,7 +238,8 @@ export interface WithdrawValidationInput {
 
 export function validateWithdrawAction(input: WithdrawValidationInput): ValidationResult {
   if (!input.isConnected) return invalid('Connect wallet');
-  if (!input.withdrawAmount || parseFloat(input.withdrawAmount) <= 0) return invalid('Enter an amount');
+  if (!input.withdrawAmount || parseFloat(input.withdrawAmount) <= 0)
+    return invalid('Enter an amount');
 
   const amount = parseFloat(input.withdrawAmount);
   if (isNaN(amount)) return invalid('Invalid amount');

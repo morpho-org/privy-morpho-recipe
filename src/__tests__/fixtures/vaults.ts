@@ -10,9 +10,7 @@ export const vaultsFixture = [
     liquidityUsd: 10_000_000,
     performanceFee: 0.1,
     managementFee: 0,
-    rewards: [
-      { asset: { symbol: 'MORPHO' }, supplyApr: 0.005 },
-    ],
+    rewards: [{ asset: { symbol: 'MORPHO' }, supplyApr: 0.005 }],
     curators: {
       items: [{ name: 'Gauntlet', image: 'https://example.com/gauntlet.png' }],
     },

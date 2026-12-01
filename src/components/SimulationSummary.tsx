@@ -1,8 +1,9 @@
 'use client';
 
-import { type SimulationResult } from '@/lib/simulate';
-import { getHealthColor } from '@/lib/morphoMath';
 import { WAD } from '@/lib/constants';
+import { getHealthColor } from '@/lib/morphoMath';
+import { type SimulationResult } from '@/lib/simulate';
+
 import { ValueTransition } from './ui/ValueTransition';
 
 interface SimulationSummaryProps {
@@ -38,7 +39,9 @@ export function SimulationSummary({
   return (
     <div className="surface-elevated p-4 space-y-2 text-xs">
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[10px] uppercase tracking-wider text-muted-foreground/60">Your Position</span>
+        <span className="text-[10px] uppercase tracking-wider text-muted-foreground/60">
+          Your Position
+        </span>
         {exceedsLltv && (
           <span className="text-[10px] font-medium text-destructive">Liquidation risk</span>
         )}
@@ -64,7 +67,9 @@ export function SimulationSummary({
           currentValue={hasDebt ? current.hfFormatted : '-'}
           projectedValue={projected ? (projectedHasDebt ? projected.hfFormatted : '-') : undefined}
           currentColor={hasDebt ? current.hfColor : 'text-muted-foreground'}
-          projectedColor={projected ? (projectedHasDebt ? projected.hfColor : 'text-muted-foreground') : undefined}
+          projectedColor={
+            projected ? (projectedHasDebt ? projected.hfColor : 'text-muted-foreground') : undefined
+          }
         />
       )}
 
@@ -111,7 +116,8 @@ export function SimulationSummary({
       {exceedsLltv && (
         <div className="mt-2 p-2 bg-destructive/10 border border-destructive/20 rounded-md">
           <p className="text-[10px] text-destructive font-medium">
-            This action would put your position at risk of liquidation. Reduce borrow amount or add more collateral.
+            This action would put your position at risk of liquidation. Reduce borrow amount or add
+            more collateral.
           </p>
         </div>
       )}

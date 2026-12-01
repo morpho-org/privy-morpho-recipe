@@ -1,7 +1,8 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, act, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React, { Suspense } from 'react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+
 import { vaultsFixture } from '../fixtures/vaults';
 
 const mockPush = vi.fn();
@@ -21,7 +22,11 @@ vi.mock('next/navigation', () => ({
 vi.mock('next/dynamic', () => ({
   default: () => {
     return function DynamicComponent(props: Record<string, unknown>) {
-      return React.createElement('div', { 'data-testid': 'vault-operations-modal' }, `VaultOps: ${props.vaultAddress}`);
+      return React.createElement(
+        'div',
+        { 'data-testid': 'vault-operations-modal' },
+        `VaultOps: ${props.vaultAddress}`,
+      );
     };
   },
 }));
@@ -59,14 +64,23 @@ vi.mock('framer-motion', () => ({
   motion: {
     button: ({ children, ...props }: Record<string, unknown>) => {
       const { initial, animate, transition, whileHover, whileTap, ...rest } = props;
-      return React.createElement('button', rest as React.ButtonHTMLAttributes<HTMLButtonElement>, children as React.ReactNode);
+      return React.createElement(
+        'button',
+        rest as React.ButtonHTMLAttributes<HTMLButtonElement>,
+        children as React.ReactNode,
+      );
     },
     div: ({ children, ...props }: Record<string, unknown>) => {
       const { initial, animate, transition, exit, ...rest } = props;
-      return React.createElement('div', rest as React.HTMLAttributes<HTMLDivElement>, children as React.ReactNode);
+      return React.createElement(
+        'div',
+        rest as React.HTMLAttributes<HTMLDivElement>,
+        children as React.ReactNode,
+      );
     },
   },
-  AnimatePresence: ({ children }: { children: React.ReactNode }) => React.createElement(React.Fragment, null, children),
+  AnimatePresence: ({ children }: { children: React.ReactNode }) =>
+    React.createElement(React.Fragment, null, children),
 }));
 
 import EarnPage from '@/app/earn/[[...params]]/page';

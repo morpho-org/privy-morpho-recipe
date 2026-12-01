@@ -1,5 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+
 import { useSmartAccount } from '@/hooks/useSmartAccount';
 
 const mockSendTransaction = vi.fn();

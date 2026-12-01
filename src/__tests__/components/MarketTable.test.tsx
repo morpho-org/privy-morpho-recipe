@@ -1,7 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+
 import MarketTable from '@/components/MarketTable';
+
 import { marketsFixture } from '../fixtures/markets';
 
 vi.mock('@/context/ChainContext', () => ({
@@ -14,11 +16,17 @@ vi.mock('framer-motion', () => ({
   motion: {
     button: ({ children, ...props }: Record<string, unknown>) => {
       const { initial, animate, transition, whileHover, whileTap, ...rest } = props;
-      return <button {...(rest as React.ButtonHTMLAttributes<HTMLButtonElement>)}>{children as React.ReactNode}</button>;
+      return (
+        <button {...(rest as React.ButtonHTMLAttributes<HTMLButtonElement>)}>
+          {children as React.ReactNode}
+        </button>
+      );
     },
     div: ({ children, ...props }: Record<string, unknown>) => {
       const { initial, animate, transition, exit, ...rest } = props;
-      return <div {...(rest as React.HTMLAttributes<HTMLDivElement>)}>{children as React.ReactNode}</div>;
+      return (
+        <div {...(rest as React.HTMLAttributes<HTMLDivElement>)}>{children as React.ReactNode}</div>
+      );
     },
   },
   AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
@@ -60,13 +68,7 @@ describe('MarketTable', () => {
   });
 
   it('renders error state', () => {
-    render(
-      <MarketTable
-        markets={[]}
-        onSelect={onSelect}
-        error={{ message: 'API down' }}
-      />,
-    );
+    render(<MarketTable markets={[]} onSelect={onSelect} error={{ message: 'API down' }} />);
     expect(screen.getByText(/Failed to load markets/)).toBeInTheDocument();
   });
 
@@ -96,9 +98,7 @@ describe('MarketTable', () => {
   });
 
   it('renders loading skeleton', () => {
-    const { container } = render(
-      <MarketTable markets={[]} onSelect={onSelect} loading={true} />,
-    );
+    const { container } = render(<MarketTable markets={[]} onSelect={onSelect} loading={true} />);
     const pulseElements = container.querySelectorAll('.animate-pulse');
     expect(pulseElements.length).toBeGreaterThan(0);
   });

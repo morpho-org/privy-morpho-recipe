@@ -5,10 +5,11 @@ import { PrivyProvider } from '@privy-io/react-auth';
 import { WagmiProvider } from '@privy-io/wagmi';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, useMemo } from 'react';
-import { http, createConfig } from 'wagmi';
 import { mainnet, base, arbitrum, polygon, optimism, worldchain, unichain, ink } from 'viem/chains';
-import { getApolloClient } from '@/lib/apolloClient';
+import { http, createConfig } from 'wagmi';
+
 import { ChainProvider } from '@/context/ChainContext';
+import { getApolloClient } from '@/lib/apolloClient';
 
 const allChains = [mainnet, base, arbitrum, polygon, optimism, worldchain, unichain, ink] as const;
 
@@ -53,9 +54,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       <QueryClientProvider client={queryClient}>
         <ApolloProvider client={apolloClient}>
           <WagmiProvider config={wagmiConfig}>
-            <ChainProvider>
-              {children}
-            </ChainProvider>
+            <ChainProvider>{children}</ChainProvider>
           </WagmiProvider>
         </ApolloProvider>
       </QueryClientProvider>

@@ -1,15 +1,18 @@
 'use client';
 
-import { use, useState, useCallback, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
+import dynamic from 'next/dynamic';
+import { useRouter } from 'next/navigation';
+import { use, useState, useCallback, useEffect } from 'react';
+
 import MarketTable from '@/components/MarketTable';
-import { useMarkets } from '@/hooks/useMarkets';
 import { useChain } from '@/context/ChainContext';
+import { useMarkets } from '@/hooks/useMarkets';
 import { parseMarketParams } from '@/lib/urlParams';
 
-const MarketOperationsModal = dynamic(() => import('@/components/MarketOperationsModal'), { ssr: false });
+const MarketOperationsModal = dynamic(() => import('@/components/MarketOperationsModal'), {
+  ssr: false,
+});
 
 export default function BorrowPage({ params }: { params: Promise<{ params?: string[] }> }) {
   const { params: segments } = use(params);
@@ -80,15 +83,20 @@ export default function BorrowPage({ params }: { params: Promise<{ params?: stri
             >
               <div className="flex items-end justify-between border-b border-white/[0.05] pb-4">
                 <h2 className="text-label">Market Details</h2>
-                <button onClick={handleClose} className="text-muted-foreground hover:text-foreground transition-colors text-xs">
+                <button
+                  onClick={handleClose}
+                  className="text-muted-foreground hover:text-foreground transition-colors text-xs"
+                >
                   Close
                 </button>
               </div>
-              <MarketOperationsModal
-                marketKey={selectedMarketKey}
-              />
+              <MarketOperationsModal marketKey={selectedMarketKey} />
               <div className="flex justify-center pt-2">
-                <img src="/morpho/PoweredbyMorpho-3-darkmode.svg" alt="Powered by Morpho" className="h-6 opacity-40" />
+                <img
+                  src="/morpho/PoweredbyMorpho-3-darkmode.svg"
+                  alt="Powered by Morpho"
+                  className="h-6 opacity-40"
+                />
               </div>
             </motion.div>
           )}

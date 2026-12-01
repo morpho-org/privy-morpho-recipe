@@ -1,10 +1,12 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, act, waitFor } from '@testing-library/react';
-import { useVaults } from '@/hooks/useVaults';
-import { vaultsFixture } from '../fixtures/vaults';
 import { MockedProvider } from '@apollo/client/testing/react';
-import { GetVaultsDocument } from '@/graphql/__generated__/graphql';
+import { renderHook, act, waitFor } from '@testing-library/react';
 import React from 'react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+
+import { GetVaultsDocument } from '@/graphql/__generated__/graphql';
+import { useVaults } from '@/hooks/useVaults';
+
+import { vaultsFixture } from '../fixtures/vaults';
 
 vi.mock('@/context/ChainContext', () => ({
   useChain: vi.fn(() => ({
@@ -29,7 +31,7 @@ const mocks = [
 ];
 
 function Wrapper({ children }: { children: React.ReactNode }) {
-  return React.createElement(MockedProvider, { mocks,  }, children);
+  return React.createElement(MockedProvider, { mocks }, children);
 }
 
 describe('useVaults', () => {
@@ -87,7 +89,7 @@ describe('useVaults', () => {
     ];
 
     function ErrorWrapper({ children }: { children: React.ReactNode }) {
-      return React.createElement(MockedProvider, { mocks: errorMocks,  }, children);
+      return React.createElement(MockedProvider, { mocks: errorMocks }, children);
     }
 
     const { result } = renderHook(() => useVaults(), { wrapper: ErrorWrapper });

@@ -1,11 +1,19 @@
 'use client';
 
+import { usePrivy } from '@privy-io/react-auth';
 import { useEffect, useState, useMemo } from 'react';
 
-import { usePrivy } from '@privy-io/react-auth';
-import { useSmartAccount } from '@/hooks/useSmartAccount';
-import { useMarkets } from '@/hooks/useMarkets';
 import { useMarketPosition } from '@/hooks/useMarketPosition';
+import { useMarkets } from '@/hooks/useMarkets';
+import { useSmartAccount } from '@/hooks/useSmartAccount';
+import {
+  WAD,
+  SIMULATE_ONLY_SENTINEL,
+  BORROW_SAFETY_BUFFER,
+  BORROW_SAFETY_DIVISOR,
+  STATUS_STYLES,
+} from '@/lib/constants';
+import { computeMaxBorrow } from '@/lib/morphoMath';
 import {
   formatTokenAmount,
   parseTokenAmount,
@@ -13,12 +21,11 @@ import {
   isZero,
   formatPercent,
 } from '@/lib/utils';
-import { WAD, SIMULATE_ONLY_SENTINEL, BORROW_SAFETY_BUFFER, BORROW_SAFETY_DIVISOR, STATUS_STYLES } from '@/lib/constants';
-import { computeMaxBorrow } from '@/lib/morphoMath';
+
+import { ReviewStep } from './ReviewStep';
+import { SimulationSummary } from './SimulationSummary';
 import { Button } from './ui/Button';
 import { Spinner } from './ui/Spinner';
-import { SimulationSummary } from './SimulationSummary';
-import { ReviewStep } from './ReviewStep';
 
 interface MarketOperationsModalProps {
   marketKey: string;
@@ -55,55 +62,96 @@ export default function MarketOperationsModal({ marketKey }: MarketOperationsMod
   }, [marketKey, selectedMarketKey, setSelectedMarketKey]);
 
   const {
-    collateralAmount, setCollateralAmount,
-    borrowAmount, setBorrowAmount,
-    repayAmount, setRepayAmount,
-    withdrawAmount, setWithdrawAmount,
-    status, statusKind, txHash, isLoading, explorerUrl,
-    collateralBalance, loanBalance, position,
-    oraclePrice, marketBorrowData,
+    collateralAmount,
+    setCollateralAmount,
+    borrowAmount,
+    setBorrowAmount,
+    repayAmount,
+    setRepayAmount,
+    withdrawAmount,
+    setWithdrawAmount,
+    status,
+    statusKind,
+    txHash,
+    isLoading,
+    explorerUrl,
+    collateralBalance,
+    loanBalance,
+    position,
+    oraclePrice,
+    marketBorrowData,
     currentDebtAssets,
-    maxRepayAmount, maxBorrowAmount, maxWithdrawCollateral,
+    maxRepayAmount,
+    maxBorrowAmount,
+    maxWithdrawCollateral,
     simulation,
-    borrowValidation, repayValidation,
-    borrowCtaLabel, repayCtaLabel,
-    borrowTxSteps, repayTxSteps,
-    fetchBalances, fetchPosition,
+    borrowValidation,
+    repayValidation,
+    borrowCtaLabel,
+    repayCtaLabel,
+    borrowTxSteps,
+    repayTxSteps,
+    fetchBalances,
+    fetchPosition,
     handleBorrowExecute,
     handleRepayExecute,
     handleRepayAll,
     handleWithdrawAllCollateral,
   } = useMarketPosition({
-    marketId, marketParamsArg,
-    loanToken, collateralToken, oracleAddress,
-    marketLltv, loanDecimals, collateralDecimals,
-    loanSymbol, collateralSymbol, selectedMarketKey,
+    marketId,
+    marketParamsArg,
+    loanToken,
+    collateralToken,
+    oracleAddress,
+    marketLltv,
+    loanDecimals,
+    collateralDecimals,
+    loanSymbol,
+    collateralSymbol,
+    selectedMarketKey,
     activeTab: marketTab,
   });
 
   const isAuthed = authenticated && !!address && isReady;
 
   // Exit review mode when tab changes or market changes
-  useEffect(() => { setReviewMode(false); }, [marketTab, selectedMarketKey]);
+  useEffect(() => {
+    setReviewMode(false);
+  }, [marketTab, selectedMarketKey]);
 
   // Effective max borrow including new collateral from input
   const effectiveMaxBorrow = useMemo(() => {
     if (!oraclePrice || oraclePrice === 0n || !marketBorrowData || !marketLltv) return null;
     try {
       const existingCollateral = position?.collateral ?? 0n;
-      const newCollateral = collateralAmount && parseFloat(collateralAmount) > 0
-        ? parseTokenAmount(collateralAmount, collateralDecimals)
-        : 0n;
+      const newCollateral =
+        collateralAmount && parseFloat(collateralAmount) > 0
+          ? parseTokenAmount(collateralAmount, collateralDecimals)
+          : 0n;
       const totalCollateral = existingCollateral + newCollateral;
       if (totalCollateral === 0n) return null;
       const raw = computeMaxBorrow(
-        totalCollateral, oraclePrice, marketLltv,
-        position?.borrowShares ?? 0n, marketBorrowData.totalAssets, marketBorrowData.totalShares,
+        totalCollateral,
+        oraclePrice,
+        marketLltv,
+        position?.borrowShares ?? 0n,
+        marketBorrowData.totalAssets,
+        marketBorrowData.totalShares,
       );
-      const safe = raw * BORROW_SAFETY_BUFFER / BORROW_SAFETY_DIVISOR;
+      const safe = (raw * BORROW_SAFETY_BUFFER) / BORROW_SAFETY_DIVISOR;
       return Math.max(0, parseFloat(formatTokenAmount(safe, loanDecimals)));
-    } catch { return null; }
-  }, [oraclePrice, marketBorrowData, marketLltv, position, collateralAmount, collateralDecimals, loanDecimals]);
+    } catch {
+      return null;
+    }
+  }, [
+    oraclePrice,
+    marketBorrowData,
+    marketLltv,
+    position,
+    collateralAmount,
+    collateralDecimals,
+    loanDecimals,
+  ]);
 
   const displayMaxBorrow = effectiveMaxBorrow ?? maxBorrowAmount;
 
@@ -148,12 +196,21 @@ export default function MarketOperationsModal({ marketKey }: MarketOperationsMod
       }
       return parts.join(' and ') || 'No action';
     }
-  }, [marketTab, collateralAmount, borrowAmount, repayAmount, withdrawAmount, collateralSymbol, loanSymbol]);
+  }, [
+    marketTab,
+    collateralAmount,
+    borrowAmount,
+    repayAmount,
+    withdrawAmount,
+    collateralSymbol,
+    loanSymbol,
+  ]);
 
   // Borrow rate from market data
-  const borrowApy = selectedMarket?.state?.borrowApy != null
-    ? formatPercent(selectedMarket.state.borrowApy)
-    : undefined;
+  const borrowApy =
+    selectedMarket?.state?.borrowApy != null
+      ? formatPercent(selectedMarket.state.borrowApy)
+      : undefined;
 
   const activeValidation = marketTab === 'borrow' ? borrowValidation : repayValidation;
   const activeCtaLabel = marketTab === 'borrow' ? borrowCtaLabel : repayCtaLabel;
@@ -186,7 +243,9 @@ export default function MarketOperationsModal({ marketKey }: MarketOperationsMod
             </p>
           )}
           {isAuthed && (
-            <p className="text-xs text-muted-foreground font-mono break-all select-all mt-1">{address}</p>
+            <p className="text-xs text-muted-foreground font-mono break-all select-all mt-1">
+              {address}
+            </p>
           )}
         </div>
 
@@ -250,13 +309,20 @@ export default function MarketOperationsModal({ marketKey }: MarketOperationsMod
 
             <div className="flex items-center justify-between text-[10px] text-muted-foreground/60 px-1">
               <span>
-                {collateralSymbol}: {collateralBalance !== null ? formatTokenAmount(collateralBalance, collateralDecimals) : '—'}
+                {collateralSymbol}:{' '}
+                {collateralBalance !== null
+                  ? formatTokenAmount(collateralBalance, collateralDecimals)
+                  : '—'}
               </span>
               <span>
-                {loanSymbol}: {loanBalance !== null ? formatTokenAmount(loanBalance, loanDecimals) : '—'}
+                {loanSymbol}:{' '}
+                {loanBalance !== null ? formatTokenAmount(loanBalance, loanDecimals) : '—'}
               </span>
               <button
-                onClick={() => { fetchBalances(true); fetchPosition(true); }}
+                onClick={() => {
+                  fetchBalances(true);
+                  fetchPosition(true);
+                }}
                 className="hover:text-foreground transition-colors"
                 title="Refresh"
               >
@@ -291,8 +357,12 @@ export default function MarketOperationsModal({ marketKey }: MarketOperationsMod
                         <span className="text-[10px] text-muted-foreground/60 font-mono block">
                           Max: ~{displayMaxBorrow.toFixed(Math.min(loanDecimals, 2))} {loanSymbol}
                         </span>
-                      ) : (position && position.collateral === 0n && (!collateralAmount || parseFloat(collateralAmount) <= 0)) ? (
-                        <span className="text-[10px] text-muted-foreground/60">Add collateral to borrow</span>
+                      ) : position &&
+                        position.collateral === 0n &&
+                        (!collateralAmount || parseFloat(collateralAmount) <= 0) ? (
+                        <span className="text-[10px] text-muted-foreground/60">
+                          Add collateral to borrow
+                        </span>
                       ) : null}
                     </div>
                   </div>
@@ -347,7 +417,12 @@ export default function MarketOperationsModal({ marketKey }: MarketOperationsMod
                       />
                       <span className="text-[10px] text-muted-foreground">{loanSymbol}</span>
                     </div>
-                    <Button variant="secondary" size="sm" onClick={handleSetMaxRepay} disabled={!safeMaxRepay || safeMaxRepay <= 0}>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={handleSetMaxRepay}
+                      disabled={!safeMaxRepay || safeMaxRepay <= 0}
+                    >
                       Max
                     </Button>
                   </div>
@@ -358,7 +433,8 @@ export default function MarketOperationsModal({ marketKey }: MarketOperationsMod
                     <label className="text-label block">Withdraw {collateralSymbol}</label>
                     {maxWithdrawCollateral !== null && (
                       <span className="text-[10px] text-muted-foreground/60 font-mono">
-                        Max: {maxWithdrawCollateral.toFixed(Math.min(collateralDecimals, 6))} {collateralSymbol}
+                        Max: {maxWithdrawCollateral.toFixed(Math.min(collateralDecimals, 6))}{' '}
+                        {collateralSymbol}
                       </span>
                     )}
                   </div>
@@ -383,7 +459,8 @@ export default function MarketOperationsModal({ marketKey }: MarketOperationsMod
                       variant="secondary"
                       size="sm"
                       onClick={() => {
-                        if (maxWithdrawCollateral) setWithdrawAmount(maxWithdrawCollateral.toString());
+                        if (maxWithdrawCollateral)
+                          setWithdrawAmount(maxWithdrawCollateral.toString());
                       }}
                       disabled={!position || isZero(position.collateral)}
                     >
@@ -411,7 +488,9 @@ export default function MarketOperationsModal({ marketKey }: MarketOperationsMod
 
             {activeTxSteps.length > 0 && canExecute && (
               <div className="surface-elevated rounded-md p-3 space-y-1.5">
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60">Transaction Steps</p>
+                <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60">
+                  Transaction Steps
+                </p>
                 <div className="space-y-1 text-xs text-muted-foreground">
                   {activeTxSteps.map((step, i) => (
                     <div key={i} className="flex items-center gap-2">
@@ -433,11 +512,7 @@ export default function MarketOperationsModal({ marketKey }: MarketOperationsMod
                 onClick={handleCtaClick}
                 disabled={!canExecute}
               >
-                {isLoading ? (
-                  <Spinner />
-                ) : (
-                  activeCtaLabel
-                )}
+                {isLoading ? <Spinner /> : activeCtaLabel}
               </Button>
               {!activeValidation.isValid && activeValidation.disabledReason && (
                 <p className="text-[10px] text-muted-foreground/60 text-center">
@@ -449,9 +524,7 @@ export default function MarketOperationsModal({ marketKey }: MarketOperationsMod
             {status && statusKind !== 'idle' && (
               <div className={`rounded-md p-3 ${STATUS_STYLES[statusKind]}`}>
                 <p className="text-xs">
-                  {isLoading && (
-                    <Spinner className="w-3 h-3 mr-2 align-middle" />
-                  )}
+                  {isLoading && <Spinner className="w-3 h-3 mr-2 align-middle" />}
                   {status}
                 </p>
                 {txHash && txHash !== SIMULATE_ONLY_SENTINEL && explorerUrl && (

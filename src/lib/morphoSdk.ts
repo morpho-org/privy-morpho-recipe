@@ -1,5 +1,7 @@
 'use client';
 
+import type { Address, Chain, PublicClient, WalletClient } from 'viem';
+
 import {
   MorphoClient,
   isRequirementApproval,
@@ -11,7 +13,6 @@ import {
   type RequirementSignature,
   type Transaction,
 } from '@morpho-org/morpho-sdk';
-import type { Address, Chain, PublicClient, WalletClient } from 'viem';
 
 type OnchainRequirement =
   | Readonly<Transaction<ERC20ApprovalAction>>

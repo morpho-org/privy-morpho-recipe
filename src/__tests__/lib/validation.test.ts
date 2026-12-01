@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+
+import { WAD } from '@/lib/constants';
 import {
   validateBorrowAction,
   validateRepayAction,
@@ -7,7 +9,6 @@ import {
   type BorrowValidationInput,
   type RepayValidationInput,
 } from '@/lib/validation';
-import { WAD } from '@/lib/constants';
 
 const LLTV_86 = (WAD * 86n) / 100n;
 const ETH_PRICE = 2000n * 10n ** 24n;
@@ -63,59 +64,73 @@ describe('validateBorrowAction', () => {
   });
 
   it('rejects when collateral exceeds balance', () => {
-    const result = validateBorrowAction(makeBorrowInput({
-      collateralAmount: '20',
-      collateralBalance: 10n * 10n ** 18n,
-    }));
+    const result = validateBorrowAction(
+      makeBorrowInput({
+        collateralAmount: '20',
+        collateralBalance: 10n * 10n ** 18n,
+      }),
+    );
     expect(result.isValid).toBe(false);
     expect(result.disabledReason).toContain('exceeds balance');
   });
 
   it('rejects borrow with no collateral and no position', () => {
-    const result = validateBorrowAction(makeBorrowInput({
-      borrowAmount: '1000',
-      position: { collateral: 0n, borrowShares: 0n },
-    }));
+    const result = validateBorrowAction(
+      makeBorrowInput({
+        borrowAmount: '1000',
+        position: { collateral: 0n, borrowShares: 0n },
+      }),
+    );
     expect(result.isValid).toBe(false);
     expect(result.disabledReason).toBe('Add collateral to borrow');
   });
 
   it('rejects borrow exceeding safe limit', () => {
-    const result = validateBorrowAction(makeBorrowInput({
-      borrowAmount: '1700', // Near max borrow for 1 ETH @ 2000 USDC, 86% LLTV
-    }));
+    const result = validateBorrowAction(
+      makeBorrowInput({
+        borrowAmount: '1700', // Near max borrow for 1 ETH @ 2000 USDC, 86% LLTV
+      }),
+    );
     expect(result.isValid).toBe(false);
   });
 
   it('rejects borrow exceeding market liquidity', () => {
-    const result = validateBorrowAction(makeBorrowInput({
-      borrowAmount: '600000',
-      marketLiquidity: 500000n * 10n ** 6n,
-    }));
+    const result = validateBorrowAction(
+      makeBorrowInput({
+        borrowAmount: '600000',
+        marketLiquidity: 500000n * 10n ** 6n,
+      }),
+    );
     expect(result.isValid).toBe(false);
     expect(result.disabledReason).toBe('Insufficient market liquidity');
   });
 
   it('accepts valid borrow with existing collateral', () => {
-    const result = validateBorrowAction(makeBorrowInput({
-      borrowAmount: '500',
-    }));
+    const result = validateBorrowAction(
+      makeBorrowInput({
+        borrowAmount: '500',
+      }),
+    );
     expect(result.isValid).toBe(true);
     expect(result.disabledReason).toBeNull();
   });
 
   it('accepts valid supply + borrow', () => {
-    const result = validateBorrowAction(makeBorrowInput({
-      collateralAmount: '1',
-      borrowAmount: '1000',
-    }));
+    const result = validateBorrowAction(
+      makeBorrowInput({
+        collateralAmount: '1',
+        borrowAmount: '1000',
+      }),
+    );
     expect(result.isValid).toBe(true);
   });
 
   it('accepts supply collateral only', () => {
-    const result = validateBorrowAction(makeBorrowInput({
-      collateralAmount: '1',
-    }));
+    const result = validateBorrowAction(
+      makeBorrowInput({
+        collateralAmount: '1',
+      }),
+    );
     expect(result.isValid).toBe(true);
   });
 });
@@ -133,53 +148,65 @@ describe('validateRepayAction', () => {
   });
 
   it('rejects repay exceeding balance', () => {
-    const result = validateRepayAction(makeRepayInput({
-      repayAmount: '10000',
-      loanBalance: 5000n * 10n ** 6n,
-    }));
+    const result = validateRepayAction(
+      makeRepayInput({
+        repayAmount: '10000',
+        loanBalance: 5000n * 10n ** 6n,
+      }),
+    );
     expect(result.isValid).toBe(false);
     expect(result.disabledReason).toContain('exceeds balance');
   });
 
   it('rejects repay exceeding debt', () => {
-    const result = validateRepayAction(makeRepayInput({
-      repayAmount: '2000',
-      position: { collateral: 1n * 10n ** 18n, borrowShares: 1000n * 10n ** 6n },
-    }));
+    const result = validateRepayAction(
+      makeRepayInput({
+        repayAmount: '2000',
+        position: { collateral: 1n * 10n ** 18n, borrowShares: 1000n * 10n ** 6n },
+      }),
+    );
     expect(result.isValid).toBe(false);
     expect(result.disabledReason).toContain('exceeds outstanding debt');
   });
 
   it('rejects withdrawal when no collateral', () => {
-    const result = validateRepayAction(makeRepayInput({
-      withdrawAmount: '1',
-      position: { collateral: 0n, borrowShares: 0n },
-    }));
+    const result = validateRepayAction(
+      makeRepayInput({
+        withdrawAmount: '1',
+        position: { collateral: 0n, borrowShares: 0n },
+      }),
+    );
     expect(result.isValid).toBe(false);
     expect(result.disabledReason).toBe('No collateral to withdraw');
   });
 
   it('rejects withdrawal exceeding collateral', () => {
-    const result = validateRepayAction(makeRepayInput({
-      withdrawAmount: '2',
-      position: { collateral: 1n * 10n ** 18n, borrowShares: 0n },
-    }));
+    const result = validateRepayAction(
+      makeRepayInput({
+        withdrawAmount: '2',
+        position: { collateral: 1n * 10n ** 18n, borrowShares: 0n },
+      }),
+    );
     expect(result.isValid).toBe(false);
     expect(result.disabledReason).toBe('Amount exceeds collateral');
   });
 
   it('accepts valid repay', () => {
-    const result = validateRepayAction(makeRepayInput({
-      repayAmount: '500',
-    }));
+    const result = validateRepayAction(
+      makeRepayInput({
+        repayAmount: '500',
+      }),
+    );
     expect(result.isValid).toBe(true);
   });
 
   it('accepts valid withdraw with no debt', () => {
-    const result = validateRepayAction(makeRepayInput({
-      withdrawAmount: '0.5',
-      position: { collateral: 1n * 10n ** 18n, borrowShares: 0n },
-    }));
+    const result = validateRepayAction(
+      makeRepayInput({
+        withdrawAmount: '0.5',
+        position: { collateral: 1n * 10n ** 18n, borrowShares: 0n },
+      }),
+    );
     expect(result.isValid).toBe(true);
   });
 });

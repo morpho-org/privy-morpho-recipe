@@ -1,7 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+
 import VaultTable from '@/components/VaultTable';
+
 import { vaultsFixture } from '../fixtures/vaults';
 
 vi.mock('@/context/ChainContext', () => ({
@@ -14,11 +16,17 @@ vi.mock('framer-motion', () => ({
   motion: {
     button: ({ children, ...props }: Record<string, unknown>) => {
       const { initial, animate, transition, whileHover, whileTap, ...rest } = props;
-      return <button {...(rest as React.ButtonHTMLAttributes<HTMLButtonElement>)}>{children as React.ReactNode}</button>;
+      return (
+        <button {...(rest as React.ButtonHTMLAttributes<HTMLButtonElement>)}>
+          {children as React.ReactNode}
+        </button>
+      );
     },
     div: ({ children, ...props }: Record<string, unknown>) => {
       const { initial, animate, transition, exit, ...rest } = props;
-      return <div {...(rest as React.HTMLAttributes<HTMLDivElement>)}>{children as React.ReactNode}</div>;
+      return (
+        <div {...(rest as React.HTMLAttributes<HTMLDivElement>)}>{children as React.ReactNode}</div>
+      );
     },
   },
   AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
@@ -49,13 +57,7 @@ describe('VaultTable', () => {
   });
 
   it('renders error state', () => {
-    render(
-      <VaultTable
-        vaults={[]}
-        onSelect={onSelect}
-        error={{ message: 'Network error' }}
-      />,
-    );
+    render(<VaultTable vaults={[]} onSelect={onSelect} error={{ message: 'Network error' }} />);
     expect(screen.getByText(/Failed to load vaults/)).toBeInTheDocument();
     expect(screen.getByText(/Network error/)).toBeInTheDocument();
   });
@@ -99,9 +101,7 @@ describe('VaultTable', () => {
   });
 
   it('renders loading skeleton when loading with no vaults', () => {
-    const { container } = render(
-      <VaultTable vaults={[]} onSelect={onSelect} loading={true} />,
-    );
+    const { container } = render(<VaultTable vaults={[]} onSelect={onSelect} loading={true} />);
     const pulseElements = container.querySelectorAll('.animate-pulse');
     expect(pulseElements.length).toBeGreaterThan(0);
   });
@@ -113,9 +113,7 @@ describe('VaultTable', () => {
   });
 
   it('shows curator image when available', () => {
-    const { container } = render(
-      <VaultTable vaults={validVaults as any} onSelect={onSelect} />,
-    );
+    const { container } = render(<VaultTable vaults={validVaults as any} onSelect={onSelect} />);
     const images = container.querySelectorAll('img');
     expect(images.length).toBeGreaterThan(0);
   });

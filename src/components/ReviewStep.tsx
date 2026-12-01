@@ -1,7 +1,8 @@
 'use client';
 
-import { type SimulationResult } from '@/lib/simulate';
 import { type TxStep } from '@/hooks/useMarketPosition';
+import { type SimulationResult } from '@/lib/simulate';
+
 import { SimulationSummary } from './SimulationSummary';
 import { Button } from './ui/Button';
 import { Spinner } from './ui/Spinner';
@@ -63,7 +64,9 @@ export function ReviewStep({
 
       {txSteps.length > 0 && (
         <div className="surface-elevated rounded-md p-3 space-y-1.5">
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60">Transaction Steps</p>
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60">
+            Transaction Steps
+          </p>
           <div className="space-y-1 text-xs text-muted-foreground">
             {txSteps.map((step, i) => (
               <div key={i} className="flex items-center gap-2">
@@ -94,11 +97,7 @@ export function ReviewStep({
           onClick={onConfirm}
           disabled={isLoading}
         >
-          {isLoading ? (
-            <Spinner />
-          ) : (
-            'Confirm'
-          )}
+          {isLoading ? <Spinner /> : 'Confirm'}
         </Button>
       </div>
     </div>

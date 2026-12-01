@@ -1,9 +1,10 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 import { useQuery } from '@apollo/client/react';
+import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 import { type Chain } from 'viem';
 import { mainnet, base, arbitrum, polygon, optimism, worldchain, unichain, ink } from 'viem/chains';
+
 import { GetChainsDocument } from '@/graphql/__generated__/graphql';
 
 const CHAIN_ID_MAP: Record<number, Chain> = {
@@ -62,12 +63,14 @@ export function ChainProvider({ children }: { children: ReactNode }) {
 
     if (chains.length > 0) {
       setSupportedChains(chains);
-      setSelectedChain((prev) => chains.some((c) => c.id === prev.id) ? prev : chains[0]);
+      setSelectedChain((prev) => (chains.some((c) => c.id === prev.id) ? prev : chains[0]));
     }
   }, [data]);
 
   return (
-    <ChainContext.Provider value={{ selectedChain, supportedChains, setSelectedChain, isLoadingChains: loading }}>
+    <ChainContext.Provider
+      value={{ selectedChain, supportedChains, setSelectedChain, isLoadingChains: loading }}
+    >
       {children}
     </ChainContext.Provider>
   );

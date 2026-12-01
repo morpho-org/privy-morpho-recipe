@@ -5,23 +5,27 @@ export type InputMaybe<T> = T | null | undefined;
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 export type MakeOptional<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]?: Maybe<T[SubKey]> };
 export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]: Maybe<T[SubKey]> };
-export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = { [_ in K]?: never };
-export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = {
+  [_ in K]?: never;
+};
+export type Incremental<T> =
+  | T
+  | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
 /** All built-in and custom scalars, mapped to their actual values */
 export type Scalars = {
-  ID: { input: string; output: string; }
-  String: { input: string; output: string; }
-  Boolean: { input: boolean; output: boolean; }
-  Int: { input: number; output: number; }
-  Float: { input: number; output: number; }
+  ID: { input: string; output: string };
+  String: { input: string; output: string };
+  Boolean: { input: boolean; output: boolean };
+  Int: { input: number; output: number };
+  Float: { input: number; output: number };
   /** 42 character long hex address */
-  Address: { input: any; output: any; }
+  Address: { input: any; output: any };
   /** The `BigInt` scalar type represents non-fractional signed whole numeric values. */
-  BigInt: { input: string; output: string; }
+  BigInt: { input: string; output: string };
   /** Hexadecimal string */
-  HexString: { input: any; output: any; }
+  HexString: { input: any; output: any };
   /** 66 character long hexadecimal market ID */
-  MarketId: { input: any; output: any; }
+  MarketId: { input: any; output: any };
 };
 
 /** Account */
@@ -32,7 +36,6 @@ export type Account = {
   /** Additional information about the account. */
   metadata: PaginatedAddressMetadata;
 };
-
 
 /** Account */
 export type AccountMetadataArgs = {
@@ -69,7 +72,7 @@ export type AddressMetadata = {
 export enum AddressMetadataType {
   Aragon = 'aragon',
   Risk = 'risk',
-  Safe = 'safe'
+  Safe = 'safe',
 }
 
 /** Risk address metadata */
@@ -139,24 +142,20 @@ export type Asset = {
   yield?: Maybe<AssetYield>;
 };
 
-
 /** Asset */
 export type AssetHistoricalPriceUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Asset */
 export type AssetHistoricalSpotPriceEthArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Asset */
 export type AssetOraclePriceUsdArgs = {
   timestamp?: InputMaybe<Scalars['Float']['input']>;
 };
-
 
 /** Asset */
 export type AssetSpotPriceEthArgs = {
@@ -166,7 +165,7 @@ export type AssetSpotPriceEthArgs = {
 export enum AssetOrderBy {
   Address = 'Address',
   /** @deprecated Deprecated. */
-  CredoraRiskScore = 'CredoraRiskScore'
+  CredoraRiskScore = 'CredoraRiskScore',
 }
 
 /** Selector for an asset by chain ID and address */
@@ -232,7 +231,7 @@ export type Block = {
 
 export enum CacheControlScope {
   Private = 'PRIVATE',
-  Public = 'PUBLIC'
+  Public = 'PUBLIC',
 }
 
 /** Event data for cap-related operation */
@@ -319,7 +318,6 @@ export type CuratorAddress = {
   /** Additional information about the address. */
   metadata?: Maybe<PaginatedAddressMetadata>;
 };
-
 
 /** Curator Address */
 export type CuratorAddressMetadataArgs = {
@@ -473,12 +471,10 @@ export type Market = {
   yearlyApys?: Maybe<MarketApyAggregates>;
 };
 
-
 /** Morpho Blue market */
 export type MarketCurrentIrmCurveArgs = {
   numberOfPoints?: InputMaybe<Scalars['Int']['input']>;
 };
-
 
 /** Morpho Blue market */
 export type MarketPreLiquidationsArgs = {
@@ -735,264 +731,220 @@ export type MarketHistory = {
   yearlySupplyApy: Array<FloatDataPoint>;
 };
 
-
 /** Market state history */
 export type MarketHistoryAllTimeBorrowApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market state history */
 export type MarketHistoryAllTimeNetBorrowApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market state history */
 export type MarketHistoryAllTimeNetSupplyApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market state history */
 export type MarketHistoryAllTimeSupplyApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market state history */
 export type MarketHistoryApyAtTargetArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market state history */
 export type MarketHistoryBorrowApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market state history */
 export type MarketHistoryBorrowAssetsArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market state history */
 export type MarketHistoryBorrowAssetsUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market state history */
 export type MarketHistoryBorrowSharesArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market state history */
 export type MarketHistoryCollateralAssetsArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market state history */
 export type MarketHistoryCollateralAssetsUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market state history */
 export type MarketHistoryDailyBorrowApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market state history */
 export type MarketHistoryDailyNetBorrowApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market state history */
 export type MarketHistoryDailyNetSupplyApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market state history */
 export type MarketHistoryDailySupplyApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market state history */
 export type MarketHistoryFeeArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market state history */
 export type MarketHistoryLiquidityAssetsArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market state history */
 export type MarketHistoryLiquidityAssetsUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market state history */
 export type MarketHistoryMonthlyBorrowApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market state history */
 export type MarketHistoryMonthlyNetBorrowApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market state history */
 export type MarketHistoryMonthlyNetSupplyApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market state history */
 export type MarketHistoryMonthlySupplyApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market state history */
 export type MarketHistoryNetBorrowApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market state history */
 export type MarketHistoryNetSupplyApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market state history */
 export type MarketHistoryPriceArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market state history */
 export type MarketHistoryQuarterlyBorrowApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market state history */
 export type MarketHistoryQuarterlyNetBorrowApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market state history */
 export type MarketHistoryQuarterlyNetSupplyApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market state history */
 export type MarketHistoryQuarterlySupplyApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market state history */
 export type MarketHistoryRateAtTargetArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market state history */
 export type MarketHistoryRateAtUTargetArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market state history */
 export type MarketHistorySupplyApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market state history */
 export type MarketHistorySupplyAssetsArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market state history */
 export type MarketHistorySupplyAssetsUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market state history */
 export type MarketHistorySupplySharesArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market state history */
 export type MarketHistoryUtilizationArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market state history */
 export type MarketHistoryWeeklyBorrowApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market state history */
 export type MarketHistoryWeeklyNetBorrowApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market state history */
 export type MarketHistoryWeeklyNetSupplyApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market state history */
 export type MarketHistoryWeeklySupplyApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market state history */
 export type MarketHistoryYearlyBorrowApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market state history */
 export type MarketHistoryYearlyNetBorrowApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market state history */
 export type MarketHistoryYearlyNetSupplyApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market state history */
 export type MarketHistoryYearlySupplyApyArgs = {
@@ -1090,7 +1042,7 @@ export enum MarketOrderBy {
   SupplyShares = 'SupplyShares',
   TotalLiquidityUsd = 'TotalLiquidityUsd',
   UniqueKey = 'UniqueKey',
-  Utilization = 'Utilization'
+  Utilization = 'Utilization',
 }
 
 /** Market parameters */
@@ -1308,174 +1260,145 @@ export type MarketPositionHistory = {
   supplyShares?: Maybe<Array<BigIntDataPoint>>;
 };
 
-
 /** Market position state history */
 export type MarketPositionHistoryBorrowAssetsArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market position state history */
 export type MarketPositionHistoryBorrowAssetsUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market position state history */
 export type MarketPositionHistoryBorrowPnlArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market position state history */
 export type MarketPositionHistoryBorrowPnlUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market position state history */
 export type MarketPositionHistoryBorrowRoeArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market position state history */
 export type MarketPositionHistoryBorrowRoeUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market position state history */
 export type MarketPositionHistoryBorrowSharesArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market position state history */
 export type MarketPositionHistoryCollateralArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market position state history */
 export type MarketPositionHistoryCollateralPnlUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market position state history */
 export type MarketPositionHistoryCollateralRoeUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market position state history */
 export type MarketPositionHistoryCollateralUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market position state history */
 export type MarketPositionHistoryCollateralValueArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market position state history */
 export type MarketPositionHistoryMarginArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market position state history */
 export type MarketPositionHistoryMarginPnlArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market position state history */
 export type MarketPositionHistoryMarginPnlUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market position state history */
 export type MarketPositionHistoryMarginRoeArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market position state history */
 export type MarketPositionHistoryMarginRoeUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market position state history */
 export type MarketPositionHistoryMarginUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market position state history */
 export type MarketPositionHistoryPnlArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market position state history */
 export type MarketPositionHistoryPnlUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market position state history */
 export type MarketPositionHistoryRoeArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market position state history */
 export type MarketPositionHistoryRoeUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market position state history */
 export type MarketPositionHistorySupplyAssetsArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market position state history */
 export type MarketPositionHistorySupplyAssetsUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market position state history */
 export type MarketPositionHistorySupplyPnlArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market position state history */
 export type MarketPositionHistorySupplyPnlUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market position state history */
 export type MarketPositionHistorySupplyRoeArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Market position state history */
 export type MarketPositionHistorySupplyRoeUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Market position state history */
 export type MarketPositionHistorySupplySharesArgs = {
@@ -1486,7 +1409,7 @@ export enum MarketPositionOrderBy {
   BorrowShares = 'BorrowShares',
   Collateral = 'Collateral',
   HealthFactor = 'HealthFactor',
-  SupplyShares = 'SupplyShares'
+  SupplyShares = 'SupplyShares',
 }
 
 /** Market position state */
@@ -1815,7 +1738,12 @@ export type MarketWarning = {
   type: Scalars['String']['output'];
 };
 
-export type MarketWarningMetadata = BadDebtUnrealizedMarketWarningMetadata | CustomMetadata | IncorrectOracleConfigurationMarketWarningMetadata | UnrecognizedCollateralAssetMarketWarningMetadata | UnrecognizedLoanAssetMarketWarningMetadata;
+export type MarketWarningMetadata =
+  | BadDebtUnrealizedMarketWarningMetadata
+  | CustomMetadata
+  | IncorrectOracleConfigurationMarketWarningMetadata
+  | UnrecognizedCollateralAssetMarketWarningMetadata
+  | UnrecognizedLoanAssetMarketWarningMetadata;
 
 export type MetaMorphoAdapter = VaultV2Adapter & {
   __typename?: 'MetaMorphoAdapter';
@@ -1876,7 +1804,7 @@ export type MorphoBlueFilters = {
 };
 
 export enum MorphoBlueOrderBy {
-  Address = 'Address'
+  Address = 'Address',
 }
 
 /** Morpho Blue global state */
@@ -1924,48 +1852,40 @@ export type MorphoBlueStateHistory = {
   vaultCount: Array<IntDataPoint>;
 };
 
-
 /** Morpho Blue state history */
 export type MorphoBlueStateHistoryMarketCountArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Morpho Blue state history */
 export type MorphoBlueStateHistoryTotalBorrowUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Morpho Blue state history */
 export type MorphoBlueStateHistoryTotalCollateralUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Morpho Blue state history */
 export type MorphoBlueStateHistoryTotalDepositUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Morpho Blue state history */
 export type MorphoBlueStateHistoryTotalSupplyUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Morpho Blue state history */
 export type MorphoBlueStateHistoryTvlUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Morpho Blue state history */
 export type MorphoBlueStateHistoryUserCountArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Morpho Blue state history */
 export type MorphoBlueStateHistoryVaultCountArgs = {
@@ -2024,7 +1944,6 @@ export type MorphoMarketV1Adapter = VaultV2Adapter & {
   type: VaultV2AdapterType;
   vault: VaultV2;
 };
-
 
 export type MorphoMarketV1AdapterPositionsArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
@@ -2161,7 +2080,7 @@ export enum ObligationOrderBy {
   RcfThreshold = 'RcfThreshold',
   TotalShares = 'TotalShares',
   TotalUnits = 'TotalUnits',
-  Withdrawable = 'Withdrawable'
+  Withdrawable = 'Withdrawable',
 }
 
 /** Obligation position */
@@ -2269,7 +2188,7 @@ export enum ObligationPositionOrderBy {
   Debt = 'Debt',
   HealthFactor = 'HealthFactor',
   LendingUnits = 'LendingUnits',
-  Shares = 'Shares'
+  Shares = 'Shares',
 }
 
 /** Obligation realtime state */
@@ -2334,7 +2253,7 @@ export enum OracleType {
   ChainlinkOracle = 'ChainlinkOracle',
   ChainlinkOracleV2 = 'ChainlinkOracleV2',
   CustomOracle = 'CustomOracle',
-  Unknown = 'Unknown'
+  Unknown = 'Unknown',
 }
 
 /** Oracle Vault */
@@ -2372,7 +2291,7 @@ export type OraclesFilters = {
 
 export enum OrderDirection {
   Asc = 'Asc',
-  Desc = 'Desc'
+  Desc = 'Desc',
 }
 
 /** Event data for ownership-related operations */
@@ -2641,7 +2560,7 @@ export type PublicAllocatorFlowCaps = {
 };
 
 export enum PublicAllocatorOrderBy {
-  Address = 'Address'
+  Address = 'Address',
 }
 
 /** Public allocator reallocate */
@@ -2662,12 +2581,12 @@ export type PublicAllocatorReallocate = {
 
 export enum PublicAllocatorReallocateOrderBy {
   Assets = 'Assets',
-  Timestamp = 'Timestamp'
+  Timestamp = 'Timestamp',
 }
 
 export enum PublicAllocatorReallocateType {
   Deposit = 'Deposit',
-  Withdraw = 'Withdraw'
+  Withdraw = 'Withdraw',
 }
 
 /** Public allocator shared liquidity */
@@ -2779,17 +2698,14 @@ export type Query = {
   vaults: PaginatedMetaMorphos;
 };
 
-
 export type QueryAssetArgs = {
   id: Scalars['String']['input'];
 };
-
 
 export type QueryAssetByAddressArgs = {
   address: Scalars['String']['input'];
   chainId?: InputMaybe<Scalars['Int']['input']>;
 };
-
 
 export type QueryAssetsArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
@@ -2799,16 +2715,13 @@ export type QueryAssetsArgs = {
   where?: InputMaybe<AssetsFilters>;
 };
 
-
 export type QueryChainArgs = {
   id: Scalars['Int']['input'];
 };
 
-
 export type QueryCuratorArgs = {
   id: Scalars['String']['input'];
 };
-
 
 export type QueryCuratorsArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
@@ -2816,23 +2729,19 @@ export type QueryCuratorsArgs = {
   where?: InputMaybe<CuratorFilters>;
 };
 
-
 export type QueryMarketArgs = {
   id: Scalars['String']['input'];
 };
-
 
 export type QueryMarketAverageApysArgs = {
   chainId?: InputMaybe<Scalars['Int']['input']>;
   uniqueKey: Scalars['String']['input'];
 };
 
-
 export type QueryMarketByUniqueKeyArgs = {
   chainId?: InputMaybe<Scalars['Int']['input']>;
   uniqueKey: Scalars['String']['input'];
 };
-
 
 export type QueryMarketCollateralAtRiskArgs = {
   chainId?: InputMaybe<Scalars['Int']['input']>;
@@ -2840,19 +2749,16 @@ export type QueryMarketCollateralAtRiskArgs = {
   uniqueKey: Scalars['String']['input'];
 };
 
-
 export type QueryMarketOracleAccuracyArgs = {
   marketId: Scalars['String']['input'];
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 export type QueryMarketPositionArgs = {
   chainId?: InputMaybe<Scalars['Int']['input']>;
   marketUniqueKey: Scalars['String']['input'];
   userAddress: Scalars['String']['input'];
 };
-
 
 export type QueryMarketPositionsArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
@@ -2862,7 +2768,6 @@ export type QueryMarketPositionsArgs = {
   where?: InputMaybe<MarketPositionFilters>;
 };
 
-
 export type QueryMarketsArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
   orderBy?: InputMaybe<MarketOrderBy>;
@@ -2871,17 +2776,14 @@ export type QueryMarketsArgs = {
   where?: InputMaybe<MarketFilters>;
 };
 
-
 export type QueryMorphoBlueArgs = {
   id: Scalars['String']['input'];
 };
-
 
 export type QueryMorphoBlueByAddressArgs = {
   address: Scalars['String']['input'];
   chainId?: InputMaybe<Scalars['Int']['input']>;
 };
-
 
 export type QueryMorphoBluesArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
@@ -2891,17 +2793,14 @@ export type QueryMorphoBluesArgs = {
   where?: InputMaybe<MorphoBlueFilters>;
 };
 
-
 export type QueryObligationArgs = {
   obligationId: Scalars['String']['input'];
 };
-
 
 export type QueryObligationPositionArgs = {
   obligationId: Scalars['String']['input'];
   userAddress: Scalars['String']['input'];
 };
-
 
 export type QueryObligationPositionsArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
@@ -2911,7 +2810,6 @@ export type QueryObligationPositionsArgs = {
   where?: InputMaybe<ObligationPositionFilters>;
 };
 
-
 export type QueryObligationsArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
   orderBy?: InputMaybe<ObligationOrderBy>;
@@ -2920,18 +2818,15 @@ export type QueryObligationsArgs = {
   where?: InputMaybe<ObligationFilters>;
 };
 
-
 export type QueryOracleByAddressArgs = {
   address: Scalars['String']['input'];
   chainId?: InputMaybe<Scalars['Int']['input']>;
 };
 
-
 export type QueryOracleFeedByAddressArgs = {
   address: Scalars['String']['input'];
   chainId?: InputMaybe<Scalars['Int']['input']>;
 };
-
 
 export type QueryOracleFeedsArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
@@ -2939,12 +2834,10 @@ export type QueryOracleFeedsArgs = {
   where?: InputMaybe<OracleFeedsFilters>;
 };
 
-
 export type QueryOracleVaultByAddressArgs = {
   address: Scalars['String']['input'];
   chainId?: InputMaybe<Scalars['Int']['input']>;
 };
-
 
 export type QueryOracleVaultsArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
@@ -2952,19 +2845,16 @@ export type QueryOracleVaultsArgs = {
   where?: InputMaybe<OracleVaultsFilters>;
 };
 
-
 export type QueryOraclesArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
   skip?: InputMaybe<Scalars['Int']['input']>;
   where?: InputMaybe<OraclesFilters>;
 };
 
-
 export type QueryPublicAllocatorArgs = {
   address: Scalars['String']['input'];
   chainId?: InputMaybe<Scalars['Int']['input']>;
 };
-
 
 export type QueryPublicAllocatorReallocatesArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
@@ -2974,7 +2864,6 @@ export type QueryPublicAllocatorReallocatesArgs = {
   where?: InputMaybe<PublicallocatorReallocateFilters>;
 };
 
-
 export type QueryPublicAllocatorsArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
   orderBy?: InputMaybe<PublicAllocatorOrderBy>;
@@ -2982,7 +2871,6 @@ export type QueryPublicAllocatorsArgs = {
   skip?: InputMaybe<Scalars['Int']['input']>;
   where?: InputMaybe<PublicAllocatorFilters>;
 };
-
 
 export type QuerySearchArgs = {
   chainId_in?: InputMaybe<Array<Scalars['Int']['input']>>;
@@ -2993,17 +2881,14 @@ export type QuerySearchArgs = {
   vaultOrderBy?: InputMaybe<VaultOrderBy>;
 };
 
-
 export type QueryTransactionArgs = {
   id: Scalars['String']['input'];
 };
-
 
 export type QueryTransactionByHashArgs = {
   chainId?: InputMaybe<Scalars['Int']['input']>;
   hash: Scalars['String']['input'];
 };
-
 
 export type QueryTransactionsArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
@@ -3013,17 +2898,14 @@ export type QueryTransactionsArgs = {
   where?: InputMaybe<TransactionFilters>;
 };
 
-
 export type QueryUserArgs = {
   id: Scalars['String']['input'];
 };
-
 
 export type QueryUserByAddressArgs = {
   address: Scalars['String']['input'];
   chainId?: InputMaybe<Scalars['Int']['input']>;
 };
-
 
 export type QueryUsersArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
@@ -3033,35 +2915,29 @@ export type QueryUsersArgs = {
   where?: InputMaybe<UsersFilters>;
 };
 
-
 export type QueryVaultArgs = {
   id: Scalars['String']['input'];
 };
-
 
 export type QueryVaultByAddressArgs = {
   address: Scalars['String']['input'];
   chainId?: InputMaybe<Scalars['Int']['input']>;
 };
 
-
 export type QueryVaultFactoryArgs = {
   id: Scalars['String']['input'];
 };
-
 
 export type QueryVaultFactoryByAddressArgs = {
   address: Scalars['String']['input'];
   chainId?: InputMaybe<Scalars['Int']['input']>;
 };
 
-
 export type QueryVaultPositionArgs = {
   chainId?: InputMaybe<Scalars['Int']['input']>;
   userAddress: Scalars['String']['input'];
   vaultAddress: Scalars['String']['input'];
 };
-
 
 export type QueryVaultPositionsArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
@@ -3071,7 +2947,6 @@ export type QueryVaultPositionsArgs = {
   where?: InputMaybe<VaultPositionFilters>;
 };
 
-
 export type QueryVaultReallocatesArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
   orderBy?: InputMaybe<VaultReallocateOrderBy>;
@@ -3080,19 +2955,16 @@ export type QueryVaultReallocatesArgs = {
   where?: InputMaybe<VaultReallocateFilters>;
 };
 
-
 export type QueryVaultV2ByAddressArgs = {
   address: Scalars['String']['input'];
   chainId: Scalars['Int']['input'];
 };
-
 
 export type QueryVaultV2PositionByAddressArgs = {
   chainId: Scalars['Int']['input'];
   userAddress: Scalars['String']['input'];
   vaultAddress: Scalars['String']['input'];
 };
-
 
 export type QueryVaultV2sArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
@@ -3102,7 +2974,6 @@ export type QueryVaultV2sArgs = {
   where?: InputMaybe<VaultV2sFilters>;
 };
 
-
 export type QueryVaultV2transactionsArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
   orderBy?: InputMaybe<VaultV2TransactionOrderBy>;
@@ -3110,7 +2981,6 @@ export type QueryVaultV2transactionsArgs = {
   skip?: InputMaybe<Scalars['Int']['input']>;
   where?: InputMaybe<VaultV2TransactionFilters>;
 };
-
 
 export type QueryVaultsArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
@@ -3169,7 +3039,7 @@ export enum RiskProvider {
   /** @deprecated Deprecated. */
   Blockaid = 'BLOCKAID',
   /** @deprecated Deprecated. */
-  Credora = 'CREDORA'
+  Credora = 'CREDORA',
 }
 
 /** Safe address metadata */
@@ -3281,7 +3151,7 @@ export enum TimeseriesInterval {
   Month = 'MONTH',
   Quarter = 'QUARTER',
   Week = 'WEEK',
-  Year = 'YEAR'
+  Year = 'YEAR',
 }
 
 export type TimeseriesOptions = {
@@ -3307,7 +3177,11 @@ export type Transaction = {
   user: User;
 };
 
-export type TransactionData = MarketCollateralTransferTransactionData | MarketLiquidationTransactionData | MarketTransferTransactionData | VaultTransactionData;
+export type TransactionData =
+  | MarketCollateralTransferTransactionData
+  | MarketLiquidationTransactionData
+  | MarketTransferTransactionData
+  | VaultTransactionData;
 
 /** Filtering options for transactions. AND operator is used for multiple filters, while OR operator is used for multiple values in the same filter. */
 export type TransactionFilters = {
@@ -3373,7 +3247,7 @@ export enum TransactionType {
   MetaMorphoDeposit = 'MetaMorphoDeposit',
   MetaMorphoFee = 'MetaMorphoFee',
   MetaMorphoTransfer = 'MetaMorphoTransfer',
-  MetaMorphoWithdraw = 'MetaMorphoWithdraw'
+  MetaMorphoWithdraw = 'MetaMorphoWithdraw',
 }
 
 export enum TransactionsOrderBy {
@@ -3392,7 +3266,7 @@ export enum TransactionsOrderBy {
   /** @deprecated USD ordering is deprecated and will be removed. */
   SeizedAssetsUsd = 'SeizedAssetsUsd',
   Shares = 'Shares',
-  Timestamp = 'Timestamp'
+  Timestamp = 'Timestamp',
 }
 
 export type UnrecognizedAssetVaultWarningMetadata = {
@@ -3449,36 +3323,30 @@ export type UserHistory = {
   vaultsAssetsUsd: Array<FloatDataPoint>;
 };
 
-
 /** User state history */
 export type UserHistoryMarketsBorrowAssetsUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** User state history */
 export type UserHistoryMarketsCollateralUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** User state history */
 export type UserHistoryMarketsMarginUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** User state history */
 export type UserHistoryMarketsSupplyAssetsUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** User state history */
 export type UserHistoryVaultV2sAssetsUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** User state history */
 export type UserHistoryVaultsAssetsUsdArgs = {
@@ -3590,7 +3458,7 @@ export type UsersFilters = {
 };
 
 export enum UsersOrderBy {
-  Address = 'Address'
+  Address = 'Address',
 }
 
 /** MetaMorpho Vaults */
@@ -3674,7 +3542,6 @@ export type Vault = {
   whitelisted: Scalars['Boolean']['output'];
 };
 
-
 /** MetaMorpho Vaults */
 export type VaultAdminEventsArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
@@ -3691,7 +3558,23 @@ export type VaultAdminEvent = {
   type: Scalars['String']['output'];
 };
 
-export type VaultAdminEventData = CapEventData | OwnershipEventData | ReallocateSupplyEventData | ReallocateWithdrawEventData | RevokeCapEventData | RevokePendingMarketRemovalEventData | SetCuratorEventData | SetFeeEventData | SetFeeRecipientEventData | SetGuardianEventData | SetIsAllocatorEventData | SetSkimRecipientEventData | SetSupplyQueueEventData | SetWithdrawQueueEventData | SkimEventData | TimelockEventData;
+export type VaultAdminEventData =
+  | CapEventData
+  | OwnershipEventData
+  | ReallocateSupplyEventData
+  | ReallocateWithdrawEventData
+  | RevokeCapEventData
+  | RevokePendingMarketRemovalEventData
+  | SetCuratorEventData
+  | SetFeeEventData
+  | SetFeeRecipientEventData
+  | SetGuardianEventData
+  | SetIsAllocatorEventData
+  | SetSkimRecipientEventData
+  | SetSupplyQueueEventData
+  | SetWithdrawQueueEventData
+  | SkimEventData
+  | TimelockEventData;
 
 /** Filtering options for vault admin events. AND operator is used for multiple filters, while OR operator is used for multiple values in the same filter. */
 export type VaultAdminEventsFilters = {
@@ -3750,24 +3633,20 @@ export type VaultAllocationHistory = {
   supplyCapUsd: Array<FloatDataPoint>;
 };
 
-
 /** MetaMorpho vault allocation history */
 export type VaultAllocationHistorySupplyAssetsArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** MetaMorpho vault allocation history */
 export type VaultAllocationHistorySupplyAssetsUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** MetaMorpho vault allocation history */
 export type VaultAllocationHistorySupplyCapArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** MetaMorpho vault allocation history */
 export type VaultAllocationHistorySupplyCapUsdArgs = {
@@ -3786,7 +3665,6 @@ export type VaultAllocator = {
   /** Allocator since timestamp */
   timestamp: Scalars['BigInt']['output'];
 };
-
 
 /** Vault allocator */
 export type VaultAllocatorMetadataArgs = {
@@ -3939,162 +3817,135 @@ export type VaultHistory = {
   yearlyNetApy: Array<FloatDataPoint>;
 };
 
-
 /** Meta-Morpho vault history */
 export type VaultHistoryAllTimeApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Meta-Morpho vault history */
 export type VaultHistoryAllTimeNetApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Meta-Morpho vault history */
 export type VaultHistoryApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Meta-Morpho vault history */
 export type VaultHistoryCuratorArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Meta-Morpho vault history */
 export type VaultHistoryDailyApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Meta-Morpho vault history */
 export type VaultHistoryDailyNetApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Meta-Morpho vault history */
 export type VaultHistoryFeeArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Meta-Morpho vault history */
 export type VaultHistoryFeeRecipientArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Meta-Morpho vault history */
 export type VaultHistoryGuardianArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Meta-Morpho vault history */
 export type VaultHistoryMonthlyApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Meta-Morpho vault history */
 export type VaultHistoryMonthlyNetApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Meta-Morpho vault history */
 export type VaultHistoryNetApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Meta-Morpho vault history */
 export type VaultHistoryNetApyWithoutRewardsArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Meta-Morpho vault history */
 export type VaultHistoryOwnerArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Meta-Morpho vault history */
 export type VaultHistoryQuarterlyApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Meta-Morpho vault history */
 export type VaultHistoryQuarterlyNetApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Meta-Morpho vault history */
 export type VaultHistorySharePriceArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Meta-Morpho vault history */
 export type VaultHistorySharePriceNumberArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Meta-Morpho vault history */
 export type VaultHistorySharePriceUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Meta-Morpho vault history */
 export type VaultHistorySkimRecipientArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Meta-Morpho vault history */
 export type VaultHistoryTotalAssetsArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Meta-Morpho vault history */
 export type VaultHistoryTotalAssetsUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Meta-Morpho vault history */
 export type VaultHistoryTotalSupplyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Meta-Morpho vault history */
 export type VaultHistoryWeeklyApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Meta-Morpho vault history */
 export type VaultHistoryWeeklyNetApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Meta-Morpho vault history */
 export type VaultHistoryYearlyApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Meta-Morpho vault history */
 export type VaultHistoryYearlyNetApyArgs = {
@@ -4150,7 +4001,7 @@ export enum VaultOrderBy {
   NetApy = 'NetApy',
   TotalAssets = 'TotalAssets',
   TotalAssetsUsd = 'TotalAssetsUsd',
-  TotalSupply = 'TotalSupply'
+  TotalSupply = 'TotalSupply',
 }
 
 /** Vault pending cap */
@@ -4174,7 +4025,11 @@ export type VaultPendingConfig = {
   validAt: Scalars['BigInt']['output'];
 };
 
-export type VaultPendingConfigDecodedData = VaultRemoveMarketPendingData | VaultSetCapPendingData | VaultSetGuardianPendingData | VaultSetTimelockPendingData;
+export type VaultPendingConfigDecodedData =
+  | VaultRemoveMarketPendingData
+  | VaultSetCapPendingData
+  | VaultSetGuardianPendingData
+  | VaultSetTimelockPendingData;
 
 /** MetaMorpho vault position */
 export type VaultPosition = {
@@ -4252,42 +4107,35 @@ export type VaultPositionHistory = {
   shares?: Maybe<Array<BigIntDataPoint>>;
 };
 
-
 /** Vault position state history */
 export type VaultPositionHistoryAssetsArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Vault position state history */
 export type VaultPositionHistoryAssetsUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Vault position state history */
 export type VaultPositionHistoryPnlArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Vault position state history */
 export type VaultPositionHistoryPnlUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Vault position state history */
 export type VaultPositionHistoryRoeArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Vault position state history */
 export type VaultPositionHistoryRoeUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Vault position state history */
 export type VaultPositionHistorySharesArgs = {
@@ -4295,7 +4143,7 @@ export type VaultPositionHistorySharesArgs = {
 };
 
 export enum VaultPositionOrderBy {
-  Shares = 'Shares'
+  Shares = 'Shares',
 }
 
 /** Vault position state */
@@ -4366,12 +4214,12 @@ export type VaultReallocateFilters = {
 export enum VaultReallocateOrderBy {
   Assets = 'Assets',
   Shares = 'Shares',
-  Timestamp = 'Timestamp'
+  Timestamp = 'Timestamp',
 }
 
 export enum VaultReallocateType {
   ReallocateSupply = 'ReallocateSupply',
-  ReallocateWithdraw = 'ReallocateWithdraw'
+  ReallocateWithdraw = 'ReallocateWithdraw',
 }
 
 /** Vault pending market removal */
@@ -4579,18 +4427,15 @@ export type VaultState = {
   yearlyNetApy?: Maybe<Scalars['Float']['output']>;
 };
 
-
 /** MetaMorpho vault state */
 export type VaultStateAvgNetApyArgs = {
   lookback?: InputMaybe<VaultV1LookbackPeriod>;
 };
 
-
 /** MetaMorpho vault state */
 export type VaultStateAvgNetApyExcludingRewardsArgs = {
   lookback?: InputMaybe<VaultV1LookbackPeriod>;
 };
-
 
 /** MetaMorpho vault state */
 export type VaultStateCuratorMetadataArgs = {
@@ -4598,20 +4443,17 @@ export type VaultStateCuratorMetadataArgs = {
   skip?: InputMaybe<Scalars['Int']['input']>;
 };
 
-
 /** MetaMorpho vault state */
 export type VaultStateGuardianMetadataArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
   skip?: InputMaybe<Scalars['Int']['input']>;
 };
 
-
 /** MetaMorpho vault state */
 export type VaultStateOwnerMetadataArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
   skip?: InputMaybe<Scalars['Int']['input']>;
 };
-
 
 /** MetaMorpho vault state */
 export type VaultStatePendingConfigsArgs = {
@@ -4636,7 +4478,7 @@ export enum VaultTimelockedFunctionName {
   RemoveMarket = 'RemoveMarket',
   SetCap = 'SetCap',
   SetGuardian = 'SetGuardian',
-  SetTimelock = 'SetTimelock'
+  SetTimelock = 'SetTimelock',
 }
 
 /** Morpho Vault V1 transaction data */
@@ -4666,7 +4508,7 @@ export enum VaultV1LookbackPeriod {
   /** 6 hours lookback period (default) */
   SixHours = 'SIX_HOURS',
   /** 30 days (~1 month) lookback period */
-  ThirtyDays = 'THIRTY_DAYS'
+  ThirtyDays = 'THIRTY_DAYS',
 }
 
 export type VaultV2 = {
@@ -4762,39 +4604,32 @@ export type VaultV2 = {
   whitelisted: Scalars['Boolean']['output'];
 };
 
-
 export type VaultV2AdaptersArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
   skip?: InputMaybe<Scalars['Int']['input']>;
 };
 
-
 export type VaultV2AvgApyArgs = {
   lookback?: InputMaybe<VaultV2LookbackPeriod>;
 };
-
 
 export type VaultV2AvgNetApyArgs = {
   lookback?: InputMaybe<VaultV2LookbackPeriod>;
 };
 
-
 export type VaultV2AvgNetApyExcludingRewardsArgs = {
   lookback?: InputMaybe<VaultV2LookbackPeriod>;
 };
-
 
 export type VaultV2CapsArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
   skip?: InputMaybe<Scalars['Int']['input']>;
 };
 
-
 export type VaultV2CuratorsArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
   skip?: InputMaybe<Scalars['Int']['input']>;
 };
-
 
 export type VaultV2PendingConfigsArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
@@ -4802,12 +4637,10 @@ export type VaultV2PendingConfigsArgs = {
   skip?: InputMaybe<Scalars['Int']['input']>;
 };
 
-
 export type VaultV2PositionsArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
   skip?: InputMaybe<Scalars['Int']['input']>;
 };
-
 
 export type VaultV2WarningsArgs = {
   where?: InputMaybe<VaultV2WarningsFilters>;
@@ -4855,7 +4688,7 @@ export type VaultV2AdapterPendingData = ActiveAdapterData & {
 export enum VaultV2AdapterType {
   MetaMorpho = 'MetaMorpho',
   MorphoMarketV1 = 'MorphoMarketV1',
-  MorphoVaultV2 = 'MorphoVaultV2'
+  MorphoVaultV2 = 'MorphoVaultV2',
 }
 
 /** Vault V2 allocator */
@@ -4883,7 +4716,7 @@ export enum VaultV2CapType {
   Adapter = 'Adapter',
   Collateral = 'Collateral',
   MarketV1 = 'MarketV1',
-  Unknown = 'Unknown'
+  Unknown = 'Unknown',
 }
 
 /** Vault V2 caps */
@@ -4989,13 +4822,11 @@ export type VaultV2History = {
   totalSupply: Array<BigIntDataPoint>;
 };
 
-
 /** Vault V2 history */
 export type VaultV2HistoryAvgApyArgs = {
   lookbackHours?: InputMaybe<Scalars['Int']['input']>;
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Vault V2 history */
 export type VaultV2HistoryAvgNetApyArgs = {
@@ -5003,55 +4834,46 @@ export type VaultV2HistoryAvgNetApyArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Vault V2 history */
 export type VaultV2HistoryCapsArgs = {
   capType_in?: InputMaybe<Array<VaultV2CapType>>;
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Vault V2 history */
 export type VaultV2HistoryIdleAssetsArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Vault V2 history */
 export type VaultV2HistoryIdleAssetsUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Vault V2 history */
 export type VaultV2HistoryRealAssetsArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Vault V2 history */
 export type VaultV2HistoryRealAssetsUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Vault V2 history */
 export type VaultV2HistorySharePriceArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Vault V2 history */
 export type VaultV2HistoryTotalAssetsArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Vault V2 history */
 export type VaultV2HistoryTotalAssetsUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Vault V2 history */
 export type VaultV2HistoryTotalSupplyArgs = {
@@ -5090,7 +4912,7 @@ export enum VaultV2LookbackPeriod {
   /** 6 hours lookback period (default) */
   SixHours = 'SIX_HOURS',
   /** 30 days (~1 month) lookback period */
-  ThirtyDays = 'THIRTY_DAYS'
+  ThirtyDays = 'THIRTY_DAYS',
 }
 
 /** Vault V2 metadata */
@@ -5113,7 +4935,7 @@ export enum VaultV2OrderBy {
   RealAssetsUsd = 'RealAssetsUsd',
   TotalAssets = 'TotalAssets',
   TotalAssetsUsd = 'TotalAssetsUsd',
-  TotalSupply = 'TotalSupply'
+  TotalSupply = 'TotalSupply',
 }
 
 export type VaultV2PendingConfig = {
@@ -5128,7 +4950,22 @@ export type VaultV2PendingConfig = {
   validAt: Scalars['BigInt']['output'];
 };
 
-export type VaultV2PendingConfigDecodedData = VaultV2AbdicatePendingData | VaultV2AdapterPendingData | VaultV2IncreaseCapPendingData | VaultV2SetAdapterRegistryPendingData | VaultV2SetForceDeallocatePenaltyPendingData | VaultV2SetIsAllocatorPendingData | VaultV2SetManagementFeePendingData | VaultV2SetManagementFeeRecipientPendingData | VaultV2SetPerformanceFeePendingData | VaultV2SetPerformanceFeeRecipientPendingData | VaultV2SetReceiveAssetsGatePendingData | VaultV2SetReceiveSharesGatePendingData | VaultV2SetSendAssetsGatePendingData | VaultV2SetSendSharesGatePendingData | VaultV2TimelockPendingData;
+export type VaultV2PendingConfigDecodedData =
+  | VaultV2AbdicatePendingData
+  | VaultV2AdapterPendingData
+  | VaultV2IncreaseCapPendingData
+  | VaultV2SetAdapterRegistryPendingData
+  | VaultV2SetForceDeallocatePenaltyPendingData
+  | VaultV2SetIsAllocatorPendingData
+  | VaultV2SetManagementFeePendingData
+  | VaultV2SetManagementFeeRecipientPendingData
+  | VaultV2SetPerformanceFeePendingData
+  | VaultV2SetPerformanceFeeRecipientPendingData
+  | VaultV2SetReceiveAssetsGatePendingData
+  | VaultV2SetReceiveSharesGatePendingData
+  | VaultV2SetSendAssetsGatePendingData
+  | VaultV2SetSendSharesGatePendingData
+  | VaultV2TimelockPendingData;
 
 export type VaultV2Position = {
   __typename?: 'VaultV2Position';
@@ -5188,42 +5025,35 @@ export type VaultV2PositionHistory = {
   shares?: Maybe<Array<BigIntDataPoint>>;
 };
 
-
 /** Vault V2 position history */
 export type VaultV2PositionHistoryAssetsArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Vault V2 position history */
 export type VaultV2PositionHistoryAssetsUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Vault V2 position history */
 export type VaultV2PositionHistoryPnlArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Vault V2 position history */
 export type VaultV2PositionHistoryPnlUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Vault V2 position history */
 export type VaultV2PositionHistoryRoeArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
 
-
 /** Vault V2 position history */
 export type VaultV2PositionHistoryRoeUsdArgs = {
   options?: InputMaybe<TimeseriesOptions>;
 };
-
 
 /** Vault V2 position history */
 export type VaultV2PositionHistorySharesArgs = {
@@ -5377,7 +5207,7 @@ export enum VaultV2TimelockedFunctionName {
   SetReceiveAssetsGate = 'SetReceiveAssetsGate',
   SetReceiveSharesGate = 'SetReceiveSharesGate',
   SetSendAssetsGate = 'SetSendAssetsGate',
-  SetSendSharesGate = 'SetSendSharesGate'
+  SetSendSharesGate = 'SetSendSharesGate',
 }
 
 /** Vault V2 transaction */
@@ -5425,13 +5255,13 @@ export type VaultV2TransactionFilters = {
 
 export enum VaultV2TransactionOrderBy {
   Shares = 'Shares',
-  Time = 'Time'
+  Time = 'Time',
 }
 
 export enum VaultV2TransactionType {
   Deposit = 'Deposit',
   Transfer = 'Transfer',
-  Withdraw = 'Withdraw'
+  Withdraw = 'Withdraw',
 }
 
 /** Vault V2 transfer data */
@@ -5444,7 +5274,7 @@ export type VaultV2TransferData = {
 /** Type of VaultV2 */
 export enum VaultV2Type {
   FeeWrapper = 'FeeWrapper',
-  MorphoVault = 'MorphoVault'
+  MorphoVault = 'MorphoVault',
 }
 
 export type VaultV2Warning = {
@@ -5458,10 +5288,14 @@ export type VaultV2Warning = {
 export enum VaultV2WarningLevel {
   Green = 'GREEN',
   Red = 'RED',
-  Yellow = 'YELLOW'
+  Yellow = 'YELLOW',
 }
 
-export type VaultV2WarningMetadata = CustomMetadata | NotWhitelistedVaultV2WarningMetadata | TimelockVaultV2WarningMetadata | UnrecognizedAssetVaultWarningMetadata;
+export type VaultV2WarningMetadata =
+  | CustomMetadata
+  | NotWhitelistedVaultV2WarningMetadata
+  | TimelockVaultV2WarningMetadata
+  | UnrecognizedAssetVaultWarningMetadata;
 
 /** Filtering options for vault V2 warnings. AND operator is used for multiple filters, while OR operator is used for multiple values in the same filter. */
 export type VaultV2WarningsFilters = {
@@ -5567,24 +5401,70 @@ export type VaultWarning = {
   type: Scalars['String']['output'];
 };
 
-export type VaultWarningMetadata = CustomMetadata | InvalidNameVaultWarningMetadata | InvalidSymbolVaultWarningMetadata | NotWhitelistedVaultWarningMetadata | ShortTimelockVaultWarningMetadata | UnrecognizedDepositAssetVaultWarningMetadata;
+export type VaultWarningMetadata =
+  | CustomMetadata
+  | InvalidNameVaultWarningMetadata
+  | InvalidSymbolVaultWarningMetadata
+  | NotWhitelistedVaultWarningMetadata
+  | ShortTimelockVaultWarningMetadata
+  | UnrecognizedDepositAssetVaultWarningMetadata;
 
 export enum WarningLevel {
   Red = 'RED',
-  Yellow = 'YELLOW'
+  Yellow = 'YELLOW',
 }
 
-export type GetChainsQueryVariables = Exact<{ [key: string]: never; }>;
+export type GetChainsQueryVariables = Exact<{ [key: string]: never }>;
 
-
-export type GetChainsQuery = { __typename?: 'Query', chains: Array<{ __typename?: 'Chain', id: number, network: string, headBlock?: { __typename?: 'Block', number: string } | null }> };
+export type GetChainsQuery = {
+  __typename?: 'Query';
+  chains: Array<{
+    __typename?: 'Chain';
+    id: number;
+    network: string;
+    headBlock?: { __typename?: 'Block'; number: string } | null;
+  }>;
+};
 
 export type GetVaultsQueryVariables = Exact<{
   chainId: Array<Scalars['Int']['input']> | Scalars['Int']['input'];
 }>;
 
-
-export type GetVaultsQuery = { __typename?: 'Query', vaultV2s: { __typename?: 'PaginatedVaultV2s', items?: Array<{ __typename?: 'VaultV2', address: any, name: string, symbol: string, sharePrice: number, totalAssets?: string | null, netApy?: number | null, totalAssetsUsd?: number | null, liquidityUsd?: number | null, performanceFee: number, managementFee: number, rewards: Array<{ __typename?: 'VaultStateReward', supplyApr?: number | null, asset: { __typename?: 'Asset', symbol: string } }>, curators: { __typename?: 'PaginatedCurators', items?: Array<{ __typename?: 'Curator', name: string, image?: string | null }> | null }, asset: { __typename?: 'Asset', address: any, priceUsd?: number | null, symbol: string, decimals: number } }> | null } };
+export type GetVaultsQuery = {
+  __typename?: 'Query';
+  vaultV2s: {
+    __typename?: 'PaginatedVaultV2s';
+    items?: Array<{
+      __typename?: 'VaultV2';
+      address: any;
+      name: string;
+      symbol: string;
+      sharePrice: number;
+      totalAssets?: string | null;
+      netApy?: number | null;
+      totalAssetsUsd?: number | null;
+      liquidityUsd?: number | null;
+      performanceFee: number;
+      managementFee: number;
+      rewards: Array<{
+        __typename?: 'VaultStateReward';
+        supplyApr?: number | null;
+        asset: { __typename?: 'Asset'; symbol: string };
+      }>;
+      curators: {
+        __typename?: 'PaginatedCurators';
+        items?: Array<{ __typename?: 'Curator'; name: string; image?: string | null }> | null;
+      };
+      asset: {
+        __typename?: 'Asset';
+        address: any;
+        priceUsd?: number | null;
+        symbol: string;
+        decimals: number;
+      };
+    }> | null;
+  };
+};
 
 export type GetMarketsQueryVariables = Exact<{
   chainId: Scalars['Int']['input'];
@@ -5592,10 +5472,381 @@ export type GetMarketsQueryVariables = Exact<{
   isIdle?: InputMaybe<Scalars['Boolean']['input']>;
 }>;
 
+export type GetMarketsQuery = {
+  __typename?: 'Query';
+  markets: {
+    __typename?: 'PaginatedMarkets';
+    items?: Array<{
+      __typename?: 'Market';
+      uniqueKey: any;
+      lltv: string;
+      listed: boolean;
+      irmAddress: any;
+      oracleAddress: any;
+      reallocatableLiquidityAssets: string;
+      loanAsset: {
+        __typename?: 'Asset';
+        address: any;
+        symbol: string;
+        decimals: number;
+        priceUsd?: number | null;
+      };
+      collateralAsset?: {
+        __typename?: 'Asset';
+        address: any;
+        symbol: string;
+        decimals: number;
+      } | null;
+      state?: {
+        __typename?: 'MarketState';
+        borrowAssets: string;
+        supplyAssets: string;
+        supplyAssetsUsd?: number | null;
+        borrowAssetsUsd?: number | null;
+        collateralAssetsUsd?: number | null;
+        fee: number;
+        utilization: number;
+        supplyApy: number;
+        netSupplyApy?: number | null;
+        borrowApy: number;
+        netBorrowApy?: number | null;
+        avgBorrowApy?: number | null;
+        totalLiquidityUsd?: number | null;
+      } | null;
+    }> | null;
+  };
+};
 
-export type GetMarketsQuery = { __typename?: 'Query', markets: { __typename?: 'PaginatedMarkets', items?: Array<{ __typename?: 'Market', uniqueKey: any, lltv: string, listed: boolean, irmAddress: any, oracleAddress: any, reallocatableLiquidityAssets: string, loanAsset: { __typename?: 'Asset', address: any, symbol: string, decimals: number, priceUsd?: number | null }, collateralAsset?: { __typename?: 'Asset', address: any, symbol: string, decimals: number } | null, state?: { __typename?: 'MarketState', borrowAssets: string, supplyAssets: string, supplyAssetsUsd?: number | null, borrowAssetsUsd?: number | null, collateralAssetsUsd?: number | null, fee: number, utilization: number, supplyApy: number, netSupplyApy?: number | null, borrowApy: number, netBorrowApy?: number | null, avgBorrowApy?: number | null, totalLiquidityUsd?: number | null } | null }> | null } };
-
-
-export const GetChainsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetChains"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"chains"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"id"}},{"kind":"Field","name":{"kind":"Name","value":"network"}},{"kind":"Field","name":{"kind":"Name","value":"headBlock"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"number"}}]}}]}}]}}]} as unknown as DocumentNode<GetChainsQuery, GetChainsQueryVariables>;
-export const GetVaultsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetVaults"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"chainId"}},"type":{"kind":"NonNullType","type":{"kind":"ListType","type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"vaultV2s"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"chainId_in"},"value":{"kind":"Variable","name":{"kind":"Name","value":"chainId"}}}]}},{"kind":"Argument","name":{"kind":"Name","value":"first"},"value":{"kind":"IntValue","value":"20"}},{"kind":"Argument","name":{"kind":"Name","value":"orderBy"},"value":{"kind":"EnumValue","value":"TotalAssetsUsd"}},{"kind":"Argument","name":{"kind":"Name","value":"orderDirection"},"value":{"kind":"EnumValue","value":"Desc"}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"address"}},{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"symbol"}},{"kind":"Field","name":{"kind":"Name","value":"sharePrice"}},{"kind":"Field","name":{"kind":"Name","value":"totalAssets"}},{"kind":"Field","name":{"kind":"Name","value":"netApy"}},{"kind":"Field","name":{"kind":"Name","value":"totalAssetsUsd"}},{"kind":"Field","name":{"kind":"Name","value":"liquidityUsd"}},{"kind":"Field","name":{"kind":"Name","value":"performanceFee"}},{"kind":"Field","name":{"kind":"Name","value":"managementFee"}},{"kind":"Field","name":{"kind":"Name","value":"rewards"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"asset"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"symbol"}}]}},{"kind":"Field","name":{"kind":"Name","value":"supplyApr"}}]}},{"kind":"Field","name":{"kind":"Name","value":"curators"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"name"}},{"kind":"Field","name":{"kind":"Name","value":"image"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"asset"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"address"}},{"kind":"Field","name":{"kind":"Name","value":"priceUsd"}},{"kind":"Field","name":{"kind":"Name","value":"symbol"}},{"kind":"Field","name":{"kind":"Name","value":"decimals"}}]}}]}}]}}]}}]} as unknown as DocumentNode<GetVaultsQuery, GetVaultsQueryVariables>;
-export const GetMarketsDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"GetMarkets"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"chainId"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Int"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"listed"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"Boolean"}}}},{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"isIdle"}},"type":{"kind":"NamedType","name":{"kind":"Name","value":"Boolean"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"markets"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"first"},"value":{"kind":"IntValue","value":"50"}},{"kind":"Argument","name":{"kind":"Name","value":"orderBy"},"value":{"kind":"EnumValue","value":"SizeUsd"}},{"kind":"Argument","name":{"kind":"Name","value":"orderDirection"},"value":{"kind":"EnumValue","value":"Desc"}},{"kind":"Argument","name":{"kind":"Name","value":"where"},"value":{"kind":"ObjectValue","fields":[{"kind":"ObjectField","name":{"kind":"Name","value":"chainId_in"},"value":{"kind":"ListValue","values":[{"kind":"Variable","name":{"kind":"Name","value":"chainId"}}]}},{"kind":"ObjectField","name":{"kind":"Name","value":"listed"},"value":{"kind":"Variable","name":{"kind":"Name","value":"listed"}}},{"kind":"ObjectField","name":{"kind":"Name","value":"isIdle"},"value":{"kind":"Variable","name":{"kind":"Name","value":"isIdle"}}}]}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"items"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"uniqueKey"}},{"kind":"Field","name":{"kind":"Name","value":"lltv"}},{"kind":"Field","name":{"kind":"Name","value":"listed"}},{"kind":"Field","name":{"kind":"Name","value":"irmAddress"}},{"kind":"Field","name":{"kind":"Name","value":"oracleAddress"}},{"kind":"Field","name":{"kind":"Name","value":"reallocatableLiquidityAssets"}},{"kind":"Field","name":{"kind":"Name","value":"loanAsset"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"address"}},{"kind":"Field","name":{"kind":"Name","value":"symbol"}},{"kind":"Field","name":{"kind":"Name","value":"decimals"}},{"kind":"Field","name":{"kind":"Name","value":"priceUsd"}}]}},{"kind":"Field","name":{"kind":"Name","value":"collateralAsset"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"address"}},{"kind":"Field","name":{"kind":"Name","value":"symbol"}},{"kind":"Field","name":{"kind":"Name","value":"decimals"}}]}},{"kind":"Field","name":{"kind":"Name","value":"state"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"borrowAssets"}},{"kind":"Field","name":{"kind":"Name","value":"supplyAssets"}},{"kind":"Field","name":{"kind":"Name","value":"supplyAssetsUsd"}},{"kind":"Field","name":{"kind":"Name","value":"borrowAssetsUsd"}},{"kind":"Field","name":{"kind":"Name","value":"collateralAssetsUsd"}},{"kind":"Field","name":{"kind":"Name","value":"fee"}},{"kind":"Field","name":{"kind":"Name","value":"utilization"}},{"kind":"Field","name":{"kind":"Name","value":"supplyApy"}},{"kind":"Field","name":{"kind":"Name","value":"netSupplyApy"}},{"kind":"Field","name":{"kind":"Name","value":"borrowApy"}},{"kind":"Field","name":{"kind":"Name","value":"netBorrowApy"}},{"kind":"Field","name":{"kind":"Name","value":"avgBorrowApy"}},{"kind":"Field","name":{"kind":"Name","value":"totalLiquidityUsd"}}]}}]}}]}}]}}]} as unknown as DocumentNode<GetMarketsQuery, GetMarketsQueryVariables>;
+export const GetChainsDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'GetChains' },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'chains' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'network' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'headBlock' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [{ kind: 'Field', name: { kind: 'Name', value: 'number' } }],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetChainsQuery, GetChainsQueryVariables>;
+export const GetVaultsDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'GetVaults' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'chainId' } },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'ListType',
+              type: {
+                kind: 'NonNullType',
+                type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'vaultV2s' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'where' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'chainId_in' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'chainId' } },
+                    },
+                  ],
+                },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'first' },
+                value: { kind: 'IntValue', value: '20' },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'orderBy' },
+                value: { kind: 'EnumValue', value: 'TotalAssetsUsd' },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'orderDirection' },
+                value: { kind: 'EnumValue', value: 'Desc' },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'items' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'address' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'symbol' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'sharePrice' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'totalAssets' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'netApy' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'totalAssetsUsd' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'liquidityUsd' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'performanceFee' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'managementFee' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'rewards' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'asset' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  { kind: 'Field', name: { kind: 'Name', value: 'symbol' } },
+                                ],
+                              },
+                            },
+                            { kind: 'Field', name: { kind: 'Name', value: 'supplyApr' } },
+                          ],
+                        },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'curators' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'items' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                                  { kind: 'Field', name: { kind: 'Name', value: 'image' } },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'asset' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            { kind: 'Field', name: { kind: 'Name', value: 'address' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'priceUsd' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'symbol' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'decimals' } },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetVaultsQuery, GetVaultsQueryVariables>;
+export const GetMarketsDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'GetMarkets' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'chainId' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'listed' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Boolean' } },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'isIdle' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Boolean' } },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'markets' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'first' },
+                value: { kind: 'IntValue', value: '50' },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'orderBy' },
+                value: { kind: 'EnumValue', value: 'SizeUsd' },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'orderDirection' },
+                value: { kind: 'EnumValue', value: 'Desc' },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'where' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'chainId_in' },
+                      value: {
+                        kind: 'ListValue',
+                        values: [{ kind: 'Variable', name: { kind: 'Name', value: 'chainId' } }],
+                      },
+                    },
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'listed' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'listed' } },
+                    },
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'isIdle' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'isIdle' } },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'items' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'uniqueKey' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'lltv' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'listed' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'irmAddress' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'oracleAddress' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'reallocatableLiquidityAssets' },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'loanAsset' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            { kind: 'Field', name: { kind: 'Name', value: 'address' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'symbol' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'decimals' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'priceUsd' } },
+                          ],
+                        },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'collateralAsset' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            { kind: 'Field', name: { kind: 'Name', value: 'address' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'symbol' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'decimals' } },
+                          ],
+                        },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'state' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            { kind: 'Field', name: { kind: 'Name', value: 'borrowAssets' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'supplyAssets' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'supplyAssetsUsd' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'borrowAssetsUsd' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'collateralAssetsUsd' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'fee' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'utilization' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'supplyApy' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'netSupplyApy' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'borrowApy' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'netBorrowApy' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'avgBorrowApy' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'totalLiquidityUsd' } },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<GetMarketsQuery, GetMarketsQueryVariables>;
