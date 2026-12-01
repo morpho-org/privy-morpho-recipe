@@ -3,6 +3,7 @@ import type { CodegenConfig } from '@graphql-codegen/cli';
 const config: CodegenConfig = {
   schema: 'https://api.morpho.org/graphql',
   documents: ['src/graphql/**/*.ts'],
+  hooks: { afterOneFileWrite: 'oxfmt --' },
   generates: {
     './src/graphql/__generated__/': {
       preset: 'client',
