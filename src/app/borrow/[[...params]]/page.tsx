@@ -30,7 +30,7 @@ export default function BorrowPage({ params }: { params: Promise<{ params?: stri
       const chain = supportedChains.find((c) => c.id === urlChainId);
       if (chain) setSelectedChain(chain);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps -- Apply the URL chain only on initial load.
   }, []);
 
   // Sync selection from URL changes (back/forward navigation)
@@ -92,6 +92,7 @@ export default function BorrowPage({ params }: { params: Promise<{ params?: stri
               </div>
               <MarketOperationsModal marketKey={selectedMarketKey} />
               <div className="flex justify-center pt-2">
+                {/* oxlint-disable-next-line nextjs/no-img-element -- The local SVG is already optimized. */}
                 <img
                   src="/morpho/PoweredbyMorpho-3-darkmode.svg"
                   alt="Powered by Morpho"

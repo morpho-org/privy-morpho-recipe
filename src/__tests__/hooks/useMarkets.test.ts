@@ -1,13 +1,12 @@
 import { MockedProvider } from '@apollo/client/testing/react';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import React from 'react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 
 import { GetMarketsDocument } from '@/graphql/__generated__/graphql';
 import { useMarkets } from '@/hooks/useMarkets';
 
 import { marketsFixture } from '../fixtures/markets';
-import { TestProviders } from '../mocks/TestProviders';
 
 // Mock ChainContext to provide a stable chain
 vi.mock('@/context/ChainContext', () => ({
@@ -65,9 +64,9 @@ describe('useMarkets', () => {
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    act(() => result.current.setSelectedMarketKey(marketsFixture[0].uniqueKey));
+    act(() => result.current.setSelectedMarketKey(marketsFixture[0]!.uniqueKey));
 
-    expect(result.current.selectedMarket?.uniqueKey).toBe(marketsFixture[0].uniqueKey);
+    expect(result.current.selectedMarket?.uniqueKey).toBe(marketsFixture[0]!.uniqueKey);
     expect(result.current.loanSymbol).toBe('USDC');
     expect(result.current.collateralSymbol).toBe('cbBTC');
   });
@@ -76,7 +75,7 @@ describe('useMarkets', () => {
     const { result } = renderHook(() => useMarkets(), { wrapper: Wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    act(() => result.current.setSelectedMarketKey(marketsFixture[0].uniqueKey));
+    act(() => result.current.setSelectedMarketKey(marketsFixture[0]!.uniqueKey));
 
     // 860000000000000000 / 1e16 = 86
     expect(result.current.lltvPercent).toBe('86');
@@ -86,10 +85,10 @@ describe('useMarkets', () => {
     const { result } = renderHook(() => useMarkets(), { wrapper: Wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    act(() => result.current.setSelectedMarketKey(marketsFixture[0].uniqueKey));
+    act(() => result.current.setSelectedMarketKey(marketsFixture[0]!.uniqueKey));
 
     expect(result.current.marketParamsArg).not.toBeNull();
-    expect(result.current.marketParamsArg!.lltv).toBe(BigInt(marketsFixture[0].lltv));
+    expect(result.current.marketParamsArg!.lltv).toBe(BigInt(marketsFixture[0]!.lltv));
   });
 
   it('handles error state', async () => {

@@ -1,8 +1,6 @@
 import { WAD, ORACLE_PRICE_SCALE, INFINITE_HEALTH_FACTOR } from './constants';
 import {
   computeLTV,
-  computeHealthFactor,
-  computeLiquidationPrice,
   toAssetsUp,
   mulDivDown,
   wMulDown,

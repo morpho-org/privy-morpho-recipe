@@ -61,9 +61,10 @@ export function ChainProvider({ children }: { children: ReactNode }) {
       if (viemChain) chains.push(viemChain);
     }
 
-    if (chains.length > 0) {
+    const [firstChain] = chains;
+    if (firstChain) {
       setSupportedChains(chains);
-      setSelectedChain((prev) => (chains.some((c) => c.id === prev.id) ? prev : chains[0]));
+      setSelectedChain((prev) => (chains.some((c) => c.id === prev.id) ? prev : firstChain));
     }
   }, [data]);
 

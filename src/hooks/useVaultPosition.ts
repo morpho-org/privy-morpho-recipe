@@ -16,13 +16,7 @@ import {
   sendBuiltTx,
 } from '@/lib/morphoSdk';
 import { withRetry } from '@/lib/retry';
-import {
-  parseTokenAmount,
-  formatTokenAmount,
-  formatVaultShares,
-  isZero,
-  validateAmount,
-} from '@/lib/utils';
+import { parseTokenAmount, formatTokenAmount, isZero, validateAmount } from '@/lib/utils';
 
 const DEAD_ADDRESS = '0x000000000000000000000000000000000000dEaD' as const;
 
@@ -57,14 +51,7 @@ export function useVaultPosition(vault: VaultInfo) {
   const publicClient = usePublicClient();
   const { selectedChain } = useChain();
 
-  const {
-    selectedVaultAddress,
-    assetDecimals,
-    assetSymbol,
-    assetAddress,
-    assetPriceUsd,
-    sharePriceUsd,
-  } = vault;
+  const { selectedVaultAddress, assetDecimals, assetSymbol, assetAddress, assetPriceUsd } = vault;
 
   const explorerUrl = selectedChain.blockExplorers?.default?.url ?? '';
 

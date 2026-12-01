@@ -5,7 +5,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { SimulationResult } from '@/lib/simulate';
 
 import MarketOperationsModal from '@/components/MarketOperationsModal';
-import { WAD, INFINITE_HEALTH_FACTOR } from '@/lib/constants';
+import { WAD } from '@/lib/constants';
 
 const mockLogin = vi.fn();
 const mockHandleBorrowExecute = vi.fn();
@@ -250,7 +250,7 @@ describe('MarketOperationsModal', () => {
     render(<MarketOperationsModal marketKey={marketKey} />);
 
     // Switch to repay tab
-    const repayTab = screen.getAllByText('Repay')[0];
+    const repayTab = screen.getAllByText('Repay')[0]!;
     await user.click(repayTab);
 
     // Should show repay label and CTA

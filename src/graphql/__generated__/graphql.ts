@@ -1,5 +1,4 @@
-/* eslint-disable */
-import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
+import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = T | null | undefined;
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
@@ -19,13 +18,13 @@ export type Scalars = {
   Int: { input: number; output: number };
   Float: { input: number; output: number };
   /** 42 character long hex address */
-  Address: { input: any; output: any };
+  Address: { input: string; output: string };
   /** The `BigInt` scalar type represents non-fractional signed whole numeric values. */
   BigInt: { input: string; output: string };
   /** Hexadecimal string */
-  HexString: { input: any; output: any };
+  HexString: { input: string; output: string };
   /** 66 character long hexadecimal market ID */
-  MarketId: { input: any; output: any };
+  MarketId: { input: string; output: string };
 };
 
 /** Account */
@@ -5436,7 +5435,7 @@ export type GetVaultsQuery = {
     __typename?: 'PaginatedVaultV2s';
     items?: Array<{
       __typename?: 'VaultV2';
-      address: any;
+      address: string;
       name: string;
       symbol: string;
       sharePrice: number;
@@ -5457,7 +5456,7 @@ export type GetVaultsQuery = {
       };
       asset: {
         __typename?: 'Asset';
-        address: any;
+        address: string;
         priceUsd?: number | null;
         symbol: string;
         decimals: number;
@@ -5478,22 +5477,22 @@ export type GetMarketsQuery = {
     __typename?: 'PaginatedMarkets';
     items?: Array<{
       __typename?: 'Market';
-      uniqueKey: any;
+      uniqueKey: string;
       lltv: string;
       listed: boolean;
-      irmAddress: any;
-      oracleAddress: any;
+      irmAddress: string;
+      oracleAddress: string;
       reallocatableLiquidityAssets: string;
       loanAsset: {
         __typename?: 'Asset';
-        address: any;
+        address: string;
         symbol: string;
         decimals: number;
         priceUsd?: number | null;
       };
       collateralAsset?: {
         __typename?: 'Asset';
-        address: any;
+        address: string;
         symbol: string;
         decimals: number;
       } | null;

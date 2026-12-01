@@ -1,5 +1,4 @@
 const WAD = 10n ** 18n;
-const ORACLE_PRICE_SCALE = 10n ** 36n;
 
 // A position with collateral and active debt
 export const mockPositionWithDebt = {

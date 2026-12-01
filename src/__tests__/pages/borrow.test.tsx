@@ -69,7 +69,14 @@ vi.mock('@/hooks/useMarkets', () => ({
 vi.mock('framer-motion', () => ({
   motion: {
     button: ({ children, ...props }: Record<string, unknown>) => {
-      const { initial, animate, transition, whileHover, whileTap, ...rest } = props;
+      const {
+        initial: _initial,
+        animate: _animate,
+        transition: _transition,
+        whileHover: _whileHover,
+        whileTap: _whileTap,
+        ...rest
+      } = props;
       return React.createElement(
         'button',
         rest as React.ButtonHTMLAttributes<HTMLButtonElement>,
@@ -77,7 +84,13 @@ vi.mock('framer-motion', () => ({
       );
     },
     div: ({ children, ...props }: Record<string, unknown>) => {
-      const { initial, animate, transition, exit, ...rest } = props;
+      const {
+        initial: _initial,
+        animate: _animate,
+        transition: _transition,
+        exit: _exit,
+        ...rest
+      } = props;
       return React.createElement(
         'div',
         rest as React.HTMLAttributes<HTMLDivElement>,
@@ -99,7 +112,7 @@ async function renderBorrowPage(segments?: string[]) {
       React.createElement(
         Suspense,
         { fallback: React.createElement('div', null, 'Loading...') },
-        React.createElement(BorrowPage, { params: paramsPromise } as any),
+        React.createElement(BorrowPage, { params: paramsPromise }),
       ),
     );
   });
@@ -134,21 +147,21 @@ describe('BorrowPage', () => {
   });
 
   it('URL with market key pre-opens side panel', async () => {
-    await renderBorrowPage(['8453', validMarkets[0].uniqueKey]);
+    await renderBorrowPage(['8453', validMarkets[0]!.uniqueKey]);
     expect(screen.getByText('Market Details')).toBeInTheDocument();
     expect(screen.getByTestId('market-operations-modal')).toBeInTheDocument();
   });
 
   it('close button navigates to /borrow', async () => {
     const user = userEvent.setup();
-    await renderBorrowPage(['8453', validMarkets[0].uniqueKey]);
+    await renderBorrowPage(['8453', validMarkets[0]!.uniqueKey]);
 
     await user.click(screen.getByText('Close'));
     expect(mockPush).toHaveBeenCalledWith('/borrow', expect.anything());
   });
 
   it('table and panel both render when market selected', async () => {
-    await renderBorrowPage(['8453', validMarkets[0].uniqueKey]);
+    await renderBorrowPage(['8453', validMarkets[0]!.uniqueKey]);
     expect(screen.getByText('cbBTC')).toBeInTheDocument();
     expect(screen.getByText('Market Details')).toBeInTheDocument();
   });

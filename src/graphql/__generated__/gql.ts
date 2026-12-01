@@ -1,6 +1,5 @@
-import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
+import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
 
-/* eslint-disable */
 import * as types from './graphql';
 
 /**
@@ -62,8 +61,8 @@ export function graphql(
 ): (typeof documents)['\n  query GetMarkets($chainId: Int!, $listed: Boolean!, $isIdle: Boolean) {\n    markets(\n      first: 50\n      orderBy: SizeUsd\n      orderDirection: Desc\n      where: { chainId_in: [$chainId], listed: $listed, isIdle: $isIdle }\n    ) {\n      items {\n        uniqueKey\n        lltv\n        listed\n        irmAddress\n        oracleAddress\n        reallocatableLiquidityAssets\n        loanAsset {\n          address\n          symbol\n          decimals\n          priceUsd\n        }\n        collateralAsset {\n          address\n          symbol\n          decimals\n        }\n        state {\n          borrowAssets\n          supplyAssets\n          supplyAssetsUsd\n          borrowAssetsUsd\n          collateralAssetsUsd\n          fee\n          utilization\n          supplyApy\n          netSupplyApy\n          borrowApy\n          netBorrowApy\n          avgBorrowApy\n          totalLiquidityUsd\n        }\n      }\n    }\n  }\n'];
 
 export function graphql(source: string) {
-  return (documents as any)[source] ?? {};
+  return (documents as Partial<Record<string, unknown>>)[source] ?? {};
 }
 
-export type DocumentType<TDocumentNode extends DocumentNode<any, any>> =
-  TDocumentNode extends DocumentNode<infer TType, any> ? TType : never;
+export type DocumentType<TDocumentNode extends DocumentNode<unknown, never>> =
+  TDocumentNode extends DocumentNode<infer TType, never> ? TType : never;

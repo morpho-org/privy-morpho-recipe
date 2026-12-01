@@ -148,6 +148,7 @@ export default function VaultTable({
             </span>
             <div className={`${cellText} text-muted-foreground truncate flex items-center gap-1`}>
               {curator?.image && (
+                // oxlint-disable-next-line nextjs/no-img-element -- Curator images come from dynamic hosts.
                 <img src={curator.image} alt="" className="w-4 h-4 rounded-full shrink-0" />
               )}
               <span className="truncate">{curator?.name ?? '—'}</span>

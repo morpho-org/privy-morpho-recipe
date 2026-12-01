@@ -7,7 +7,6 @@ import { useMarketPosition } from '@/hooks/useMarketPosition';
 import { useMarkets } from '@/hooks/useMarkets';
 import { useSmartAccount } from '@/hooks/useSmartAccount';
 import {
-  WAD,
   SIMULATE_ONLY_SENTINEL,
   BORROW_SAFETY_BUFFER,
   BORROW_SAFETY_DIVISOR,
@@ -95,8 +94,6 @@ export default function MarketOperationsModal({ marketKey }: MarketOperationsMod
     fetchPosition,
     handleBorrowExecute,
     handleRepayExecute,
-    handleRepayAll,
-    handleWithdrawAllCollateral,
   } = useMarketPosition({
     marketId,
     marketParamsArg,
@@ -320,8 +317,8 @@ export default function MarketOperationsModal({ marketKey }: MarketOperationsMod
               </span>
               <button
                 onClick={() => {
-                  fetchBalances(true);
-                  fetchPosition(true);
+                  void fetchBalances(true);
+                  void fetchPosition(true);
                 }}
                 className="hover:text-foreground transition-colors"
                 title="Refresh"

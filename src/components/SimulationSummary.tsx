@@ -1,7 +1,5 @@
 'use client';
 
-import { WAD } from '@/lib/constants';
-import { getHealthColor } from '@/lib/morphoMath';
 import { type SimulationResult } from '@/lib/simulate';
 
 import { ValueTransition } from './ui/ValueTransition';

@@ -2,7 +2,7 @@ import { renderHook, act, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 import { useMarketPosition } from '@/hooks/useMarketPosition';
-import { WAD, INFINITE_HEALTH_FACTOR } from '@/lib/constants';
+import { WAD } from '@/lib/constants';
 
 const mockSendBatchTransaction = vi.fn();
 const mockSendSingleTransaction = vi.fn();
@@ -154,7 +154,7 @@ describe('useMarketPosition', () => {
 
   it('fetches balances on mount', async () => {
     setupDefaultMulticall();
-    const { result } = renderHook(() => useMarketPosition(defaultMarketInfo));
+    renderHook(() => useMarketPosition(defaultMarketInfo));
 
     await waitFor(() => {
       expect(mockMulticall).toHaveBeenCalled();

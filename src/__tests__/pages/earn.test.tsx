@@ -1,4 +1,4 @@
-import { render, screen, act, waitFor } from '@testing-library/react';
+import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React, { Suspense } from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -63,7 +63,14 @@ vi.mock('@/hooks/useVaults', () => ({
 vi.mock('framer-motion', () => ({
   motion: {
     button: ({ children, ...props }: Record<string, unknown>) => {
-      const { initial, animate, transition, whileHover, whileTap, ...rest } = props;
+      const {
+        initial: _initial,
+        animate: _animate,
+        transition: _transition,
+        whileHover: _whileHover,
+        whileTap: _whileTap,
+        ...rest
+      } = props;
       return React.createElement(
         'button',
         rest as React.ButtonHTMLAttributes<HTMLButtonElement>,
@@ -71,7 +78,13 @@ vi.mock('framer-motion', () => ({
       );
     },
     div: ({ children, ...props }: Record<string, unknown>) => {
-      const { initial, animate, transition, exit, ...rest } = props;
+      const {
+        initial: _initial,
+        animate: _animate,
+        transition: _transition,
+        exit: _exit,
+        ...rest
+      } = props;
       return React.createElement(
         'div',
         rest as React.HTMLAttributes<HTMLDivElement>,
@@ -93,7 +106,7 @@ async function renderEarnPage(segments?: string[]) {
       React.createElement(
         Suspense,
         { fallback: React.createElement('div', null, 'Loading...') },
-        React.createElement(EarnPage, { params: paramsPromise } as any),
+        React.createElement(EarnPage, { params: paramsPromise }),
       ),
     );
   });
@@ -128,21 +141,21 @@ describe('EarnPage', () => {
   });
 
   it('URL with vault address pre-opens side panel', async () => {
-    await renderEarnPage(['8453', validVaults[0].address]);
+    await renderEarnPage(['8453', validVaults[0]!.address]);
     expect(screen.getByText('Vault Details')).toBeInTheDocument();
     expect(screen.getByTestId('vault-operations-modal')).toBeInTheDocument();
   });
 
   it('close button navigates to /earn', async () => {
     const user = userEvent.setup();
-    await renderEarnPage(['8453', validVaults[0].address]);
+    await renderEarnPage(['8453', validVaults[0]!.address]);
 
     await user.click(screen.getByText('Close'));
     expect(mockPush).toHaveBeenCalledWith('/earn', expect.anything());
   });
 
   it('table and panel both render when vault selected', async () => {
-    await renderEarnPage(['8453', validVaults[0].address]);
+    await renderEarnPage(['8453', validVaults[0]!.address]);
     // Verify both table and panel rendered
     expect(screen.getByText('Gauntlet USDC Prime')).toBeInTheDocument();
     expect(screen.getByText('Vault Details')).toBeInTheDocument();

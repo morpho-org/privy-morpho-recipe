@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { WAD, ORACLE_PRICE_SCALE, INFINITE_HEALTH_FACTOR } from '@/lib/constants';
+import { WAD, INFINITE_HEALTH_FACTOR } from '@/lib/constants';
 import { simulatePosition, type SimulationInput } from '@/lib/simulate';
 
 // Helpers for realistic market values

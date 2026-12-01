@@ -20,7 +20,7 @@ export function useSmartAccount() {
   const { selectedChain } = useChain();
 
   const sendBatchTransaction = useCallback(
-    async (calls: Call[]): Promise<{ hash: string; wasBatched: boolean }> => {
+    async (calls: Call[]): Promise<{ hash: string | undefined; wasBatched: boolean }> => {
       if (!walletClient) throw new Error('Wallet not connected');
       const hashes: string[] = [];
       for (const call of calls) {

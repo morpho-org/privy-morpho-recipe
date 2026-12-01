@@ -4,7 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 import ErrorBoundary from '@/components/ErrorBoundary';
 
-function ThrowingChild() {
+function ThrowingChild(): never {
   throw new Error('Test error');
 }
 
@@ -47,7 +47,7 @@ describe('ErrorBoundary', () => {
   it('try again button resets error state', async () => {
     const user = userEvent.setup();
 
-    const { rerender } = render(
+    render(
       <ErrorBoundary>
         <ThrowingChild />
       </ErrorBoundary>,

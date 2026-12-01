@@ -1,7 +1,7 @@
 import { parseUnits } from 'viem';
 
-import { WAD, BORROW_SAFETY_BUFFER, BORROW_SAFETY_DIVISOR } from './constants';
-import { computeMaxBorrow, computeLTV, toAssetsUp, wMulDown, mulDivDown } from './morphoMath';
+import { BORROW_SAFETY_BUFFER, BORROW_SAFETY_DIVISOR } from './constants';
+import { computeMaxBorrow, computeLTV, toAssetsUp } from './morphoMath';
 
 export interface ValidationResult {
   isValid: boolean;

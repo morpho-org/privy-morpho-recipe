@@ -8,8 +8,8 @@ export function parseMarketParams(segments?: string[]): {
   if (!segments || segments.length === 0) return { chainId: null, marketId: null };
   const chainId = Number(segments[0]);
   if (!Number.isFinite(chainId) || chainId <= 0) return { chainId: null, marketId: null };
-  if (segments.length < 2 || !MARKET_ID_RE.test(segments[1])) return { chainId, marketId: null };
-  return { chainId, marketId: segments[1] };
+  const marketId = segments[1];
+  return { chainId, marketId: marketId && MARKET_ID_RE.test(marketId) ? marketId : null };
 }
 
 export function parseVaultParams(segments?: string[]): {
@@ -19,6 +19,9 @@ export function parseVaultParams(segments?: string[]): {
   if (!segments || segments.length === 0) return { chainId: null, vaultAddress: null };
   const chainId = Number(segments[0]);
   if (!Number.isFinite(chainId) || chainId <= 0) return { chainId: null, vaultAddress: null };
-  if (segments.length < 2 || !ADDRESS_RE.test(segments[1])) return { chainId, vaultAddress: null };
-  return { chainId, vaultAddress: segments[1] };
+  const vaultAddress = segments[1];
+  return {
+    chainId,
+    vaultAddress: vaultAddress && ADDRESS_RE.test(vaultAddress) ? vaultAddress : null,
+  };
 }

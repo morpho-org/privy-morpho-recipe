@@ -1,7 +1,7 @@
 import { MockedProvider } from '@apollo/client/testing/react';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import React from 'react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 
 import { GetVaultsDocument } from '@/graphql/__generated__/graphql';
 import { useVaults } from '@/hooks/useVaults';
@@ -62,9 +62,9 @@ describe('useVaults', () => {
     const { result } = renderHook(() => useVaults(), { wrapper: Wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    act(() => result.current.setSelectedVaultAddress(vaultsFixture[0].address));
+    act(() => result.current.setSelectedVaultAddress(vaultsFixture[0]!.address));
 
-    expect(result.current.selectedVault?.address).toBe(vaultsFixture[0].address);
+    expect(result.current.selectedVault?.address).toBe(vaultsFixture[0]!.address);
     expect(result.current.assetSymbol).toBe('USDC');
     expect(result.current.assetDecimals).toBe(6);
   });
@@ -73,7 +73,7 @@ describe('useVaults', () => {
     const { result } = renderHook(() => useVaults(), { wrapper: Wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    act(() => result.current.setSelectedVaultAddress(vaultsFixture[0].address));
+    act(() => result.current.setSelectedVaultAddress(vaultsFixture[0]!.address));
     expect(result.current.sharePriceUsd).toBe(1.05);
   });
 
