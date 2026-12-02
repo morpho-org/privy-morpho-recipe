@@ -26,13 +26,15 @@ export function ValueTransition({
       <span className="text-muted-foreground">{label}</span>
       <span className="font-mono text-xs">
         <span className={cn('font-medium', currentColor)}>
-          {currentValue}{suffix}
+          {currentValue}
+          {suffix}
         </span>
         {showTransition && (
           <>
             <span className="text-muted-foreground mx-1">&rarr;</span>
             <span className={cn('font-bold', projectedColor ?? currentColor)}>
-              {projectedValue}{suffix}
+              {projectedValue}
+              {suffix}
             </span>
           </>
         )}

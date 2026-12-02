@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useMemo } from 'react';
 import { useQuery } from '@apollo/client/react';
+import { useState, useMemo } from 'react';
+
 import { useChain } from '@/context/ChainContext';
 import { GetMarketsDocument } from '@/graphql/__generated__/graphql';
 
@@ -9,7 +10,11 @@ export function useMarkets() {
   const { selectedChain } = useChain();
   const [selectedMarketKey, setSelectedMarketKey] = useState<string>('');
 
-  const { data: marketsData, loading, error } = useQuery(GetMarketsDocument, {
+  const {
+    data: marketsData,
+    loading,
+    error,
+  } = useQuery(GetMarketsDocument, {
     variables: { chainId: selectedChain.id, listed: true, isIdle: false },
   });
 
@@ -19,10 +24,9 @@ export function useMarkets() {
     return items.filter((m) => m.collateralAsset !== null);
   }, [marketsData]);
 
-
   const selectedMarket = useMemo(
     () => markets.find((m) => m.uniqueKey === selectedMarketKey),
-    [markets, selectedMarketKey]
+    [markets, selectedMarketKey],
   );
   const loanDecimals = selectedMarket?.loanAsset.decimals ?? 6;
   const collateralDecimals = selectedMarket?.collateralAsset?.decimals ?? 18;
@@ -34,8 +38,8 @@ export function useMarkets() {
   const marketId = selectedMarketKey as `0x${string}`;
 
   const marketLltv = useMemo(
-    () => selectedMarket ? BigInt(selectedMarket.lltv) : 0n,
-    [selectedMarket]
+    () => (selectedMarket ? BigInt(selectedMarket.lltv) : 0n),
+    [selectedMarket],
   );
 
   const marketParamsArg = useMemo(
@@ -49,12 +53,13 @@ export function useMarkets() {
             lltv: BigInt(selectedMarket.lltv),
           }
         : null,
-    [selectedMarket]
+    [selectedMarket],
   );
 
-  const lltvPercent = useMemo(() => selectedMarket
-    ? (Number(BigInt(selectedMarket.lltv)) / 1e16).toFixed(0)
-    : '0', [selectedMarket]);
+  const lltvPercent = useMemo(
+    () => (selectedMarket ? (Number(BigInt(selectedMarket.lltv)) / 1e16).toFixed(0) : '0'),
+    [selectedMarket],
+  );
 
   return {
     markets,

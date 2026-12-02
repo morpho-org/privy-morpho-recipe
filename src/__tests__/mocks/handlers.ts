@@ -1,7 +1,8 @@
 import { graphql, HttpResponse } from 'msw';
+
 import { chainsFixture } from '../fixtures/chains';
-import { vaultsFixture } from '../fixtures/vaults';
 import { marketsFixture } from '../fixtures/markets';
+import { vaultsFixture } from '../fixtures/vaults';
 
 export const handlers = [
   graphql.query('GetChains', () => {

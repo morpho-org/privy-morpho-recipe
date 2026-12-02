@@ -1,4 +1,10 @@
-import { ORACLE_PRICE_SCALE, VIRTUAL_SHARES, VIRTUAL_ASSETS, WAD, INFINITE_HEALTH_FACTOR } from './constants';
+import {
+  ORACLE_PRICE_SCALE,
+  VIRTUAL_SHARES,
+  VIRTUAL_ASSETS,
+  WAD,
+  INFINITE_HEALTH_FACTOR,
+} from './constants';
 
 export function mulDivDown(x: bigint, y: bigint, d: bigint): bigint {
   return (x * y) / d;
@@ -12,28 +18,12 @@ export function wMulDown(x: bigint, y: bigint): bigint {
   return mulDivDown(x, y, WAD);
 }
 
-export function toAssetsUp(
-  shares: bigint,
-  totalAssets: bigint,
-  totalShares: bigint,
-): bigint {
-  return mulDivUp(
-    shares,
-    totalAssets + VIRTUAL_ASSETS,
-    totalShares + VIRTUAL_SHARES,
-  );
+export function toAssetsUp(shares: bigint, totalAssets: bigint, totalShares: bigint): bigint {
+  return mulDivUp(shares, totalAssets + VIRTUAL_ASSETS, totalShares + VIRTUAL_SHARES);
 }
 
-export function toAssetsDown(
-  shares: bigint,
-  totalAssets: bigint,
-  totalShares: bigint,
-): bigint {
-  return mulDivDown(
-    shares,
-    totalAssets + VIRTUAL_ASSETS,
-    totalShares + VIRTUAL_SHARES,
-  );
+export function toAssetsDown(shares: bigint, totalAssets: bigint, totalShares: bigint): bigint {
+  return mulDivDown(shares, totalAssets + VIRTUAL_ASSETS, totalShares + VIRTUAL_SHARES);
 }
 
 /**
@@ -51,14 +41,10 @@ export function computeMaxBorrow(
 ): bigint {
   if (collateral === 0n || oraclePrice === 0n) return 0n;
 
-  const maxBorrow = wMulDown(
-    mulDivDown(collateral, oraclePrice, ORACLE_PRICE_SCALE),
-    lltv,
-  );
+  const maxBorrow = wMulDown(mulDivDown(collateral, oraclePrice, ORACLE_PRICE_SCALE), lltv);
 
-  const currentBorrowed = borrowShares > 0n
-    ? toAssetsUp(borrowShares, totalBorrowAssets, totalBorrowShares)
-    : 0n;
+  const currentBorrowed =
+    borrowShares > 0n ? toAssetsUp(borrowShares, totalBorrowAssets, totalBorrowShares) : 0n;
 
   if (maxBorrow <= currentBorrowed) return 0n;
   const maxAdditional = maxBorrow - currentBorrowed;
@@ -91,10 +77,7 @@ export function computeHealthFactor(
   if (borrowedAssets === 0n) return INFINITE_HEALTH_FACTOR;
 
   // maxBorrow = collateral * oraclePrice * lltv / (ORACLE_PRICE_SCALE * WAD)
-  const maxBorrow = wMulDown(
-    mulDivDown(collateral, oraclePrice, ORACLE_PRICE_SCALE),
-    lltv,
-  );
+  const maxBorrow = wMulDown(mulDivDown(collateral, oraclePrice, ORACLE_PRICE_SCALE), lltv);
 
   // healthFactor = maxBorrow * WAD / borrowedAssets
   return mulDivDown(maxBorrow, WAD, borrowedAssets);
@@ -113,11 +96,7 @@ export function computeLiquidationPrice(
 
   // At liquidation: collateral * price * lltv / ORACLE_PRICE_SCALE / WAD = borrowedAssets
   // price = borrowedAssets * ORACLE_PRICE_SCALE * WAD / (collateral * lltv)
-  return mulDivUp(
-    borrowedAssets * ORACLE_PRICE_SCALE,
-    WAD,
-    collateral * lltv,
-  );
+  return mulDivUp(borrowedAssets * ORACLE_PRICE_SCALE, WAD, collateral * lltv);
 }
 
 export function formatHealthFactor(hf: bigint): string {
@@ -132,12 +111,16 @@ export function formatHealthFactor(hf: bigint): string {
 
 export function getHealthColor(hf: bigint): string {
   if (hf < WAD) return 'text-destructive';
-  if (hf < WAD * 3n / 2n) return 'text-orange-400';
+  if (hf < (WAD * 3n) / 2n) return 'text-orange-400';
   if (hf < WAD * 2n) return 'text-yellow-400';
   return 'text-green-400';
 }
 
-export function formatLiqPrice(price: bigint, loanDecimals: number, collateralDecimals: number): string {
+export function formatLiqPrice(
+  price: bigint,
+  loanDecimals: number,
+  collateralDecimals: number,
+): string {
   const scaleFactor = 10n ** BigInt(36 + loanDecimals - collateralDecimals);
   const integer = price / scaleFactor;
   const remainder = ((price % scaleFactor) * 100n) / scaleFactor;

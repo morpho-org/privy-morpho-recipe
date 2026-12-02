@@ -1,10 +1,12 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, act, waitFor } from '@testing-library/react';
-import { useVaults } from '@/hooks/useVaults';
-import { vaultsFixture } from '../fixtures/vaults';
 import { MockedProvider } from '@apollo/client/testing/react';
-import { GetVaultsDocument } from '@/graphql/__generated__/graphql';
+import { renderHook, act, waitFor } from '@testing-library/react';
 import React from 'react';
+import { describe, it, expect, vi } from 'vitest';
+
+import { GetVaultsDocument } from '@/graphql/__generated__/graphql';
+import { useVaults } from '@/hooks/useVaults';
+
+import { vaultsFixture } from '../fixtures/vaults';
 
 vi.mock('@/context/ChainContext', () => ({
   useChain: vi.fn(() => ({
@@ -29,7 +31,7 @@ const mocks = [
 ];
 
 function Wrapper({ children }: { children: React.ReactNode }) {
-  return React.createElement(MockedProvider, { mocks,  }, children);
+  return React.createElement(MockedProvider, { mocks }, children);
 }
 
 describe('useVaults', () => {
@@ -60,9 +62,9 @@ describe('useVaults', () => {
     const { result } = renderHook(() => useVaults(), { wrapper: Wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    act(() => result.current.setSelectedVaultAddress(vaultsFixture[0].address));
+    act(() => result.current.setSelectedVaultAddress(vaultsFixture[0]!.address));
 
-    expect(result.current.selectedVault?.address).toBe(vaultsFixture[0].address);
+    expect(result.current.selectedVault?.address).toBe(vaultsFixture[0]!.address);
     expect(result.current.assetSymbol).toBe('USDC');
     expect(result.current.assetDecimals).toBe(6);
   });
@@ -71,7 +73,7 @@ describe('useVaults', () => {
     const { result } = renderHook(() => useVaults(), { wrapper: Wrapper });
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    act(() => result.current.setSelectedVaultAddress(vaultsFixture[0].address));
+    act(() => result.current.setSelectedVaultAddress(vaultsFixture[0]!.address));
     expect(result.current.sharePriceUsd).toBe(1.05);
   });
 
@@ -87,7 +89,7 @@ describe('useVaults', () => {
     ];
 
     function ErrorWrapper({ children }: { children: React.ReactNode }) {
-      return React.createElement(MockedProvider, { mocks: errorMocks,  }, children);
+      return React.createElement(MockedProvider, { mocks: errorMocks }, children);
     }
 
     const { result } = renderHook(() => useVaults(), { wrapper: ErrorWrapper });

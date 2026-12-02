@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { createPublicClient, http, type Chain, type PublicClient } from 'viem';
 import { base } from 'viem/chains';
+
 import { useChain } from '@/context/ChainContext';
 
 const clientCache = new Map<number, PublicClient>();

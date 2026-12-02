@@ -1,4 +1,5 @@
 import { formatUnits, parseUnits } from 'viem';
+
 import { VAULT_SHARES_DECIMALS } from './constants';
 
 export function formatTokenAmount(amount: bigint, decimals: number): string {

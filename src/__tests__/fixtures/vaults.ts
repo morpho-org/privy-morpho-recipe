@@ -10,9 +10,7 @@ export const vaultsFixture = [
     liquidityUsd: 10_000_000,
     performanceFee: 0.1,
     managementFee: 0,
-    rewards: [
-      { asset: { symbol: 'MORPHO' }, supplyApr: 0.005 },
-    ],
+    rewards: [{ asset: { symbol: 'MORPHO' }, supplyApr: 0.005 }],
     curators: {
       items: [{ name: 'Gauntlet', image: 'https://example.com/gauntlet.png' }],
     },
@@ -49,13 +47,13 @@ export const vaultsFixture = [
     address: '0x3333333333333333333333333333333333333333',
     name: '',
     symbol: 'empty',
-    sharePrice: null,
+    sharePrice: 1,
     totalAssets: '0',
     netApy: null,
     totalAssetsUsd: null,
     liquidityUsd: null,
-    performanceFee: null,
-    managementFee: null,
+    performanceFee: 0,
+    managementFee: 0,
     rewards: [],
     curators: { items: [] },
     asset: {

@@ -1,9 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import MarketOperationsModal from '@/components/MarketOperationsModal';
-import { WAD, INFINITE_HEALTH_FACTOR } from '@/lib/constants';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+
 import type { SimulationResult } from '@/lib/simulate';
+
+import MarketOperationsModal from '@/components/MarketOperationsModal';
+import { WAD } from '@/lib/constants';
 
 const mockLogin = vi.fn();
 const mockHandleBorrowExecute = vi.fn();
@@ -65,8 +67,16 @@ vi.mock('@/hooks/useMarkets', () => ({
     selectedMarket: {
       uniqueKey: marketKey,
       lltv: '860000000000000000',
-      loanAsset: { address: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', symbol: 'USDC', decimals: 6 },
-      collateralAsset: { address: '0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf', symbol: 'cbBTC', decimals: 8 },
+      loanAsset: {
+        address: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',
+        symbol: 'USDC',
+        decimals: 6,
+      },
+      collateralAsset: {
+        address: '0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf',
+        symbol: 'cbBTC',
+        decimals: 8,
+      },
       oracleAddress: '0x' + 'cc'.repeat(20),
       irmAddress: '0x' + 'bb'.repeat(20),
       state: { borrowApy: 0.055 },
@@ -240,7 +250,7 @@ describe('MarketOperationsModal', () => {
     render(<MarketOperationsModal marketKey={marketKey} />);
 
     // Switch to repay tab
-    const repayTab = screen.getAllByText('Repay')[0];
+    const repayTab = screen.getAllByText('Repay')[0]!;
     await user.click(repayTab);
 
     // Should show repay label and CTA
@@ -256,26 +266,39 @@ describe('MarketOperationsModal', () => {
 
     const { useMarketPosition } = await import('@/hooks/useMarketPosition');
     (useMarketPosition as ReturnType<typeof vi.fn>).mockReturnValue({
-      collateralAmount: '0.1', setCollateralAmount: vi.fn(),
-      borrowAmount: '100', setBorrowAmount: vi.fn(),
-      repayAmount: '100', setRepayAmount: vi.fn(),
-      withdrawAmount: '0.05', setWithdrawAmount: vi.fn(),
+      collateralAmount: '0.1',
+      setCollateralAmount: vi.fn(),
+      borrowAmount: '100',
+      setBorrowAmount: vi.fn(),
+      repayAmount: '100',
+      setRepayAmount: vi.fn(),
+      withdrawAmount: '0.05',
+      setWithdrawAmount: vi.fn(),
       status: 'Supply & Borrow successful!',
       statusKind: 'success',
       txHash: '0xabc123',
-      isLoading: false, explorerUrl: 'https://basescan.org',
-      collateralBalance: 10n ** 8n, loanBalance: 0n,
+      isLoading: false,
+      explorerUrl: 'https://basescan.org',
+      collateralBalance: 10n ** 8n,
+      loanBalance: 0n,
       position: { supplyShares: 0n, borrowShares: 0n, collateral: 0n },
-      healthFactor: null, liquidationPrice: null,
-      oraclePrice: null, marketBorrowData: null,
+      healthFactor: null,
+      liquidationPrice: null,
+      oraclePrice: null,
+      marketBorrowData: null,
       currentDebtAssets: 0n,
-      maxRepayAmount: null, maxBorrowAmount: null, maxWithdrawCollateral: null,
+      maxRepayAmount: null,
+      maxBorrowAmount: null,
+      maxWithdrawCollateral: null,
       simulation: null,
       borrowValidation: { isValid: false, disabledReason: 'Enter an amount', warnings: [] },
       repayValidation: { isValid: false, disabledReason: 'Enter an amount', warnings: [] },
-      borrowCtaLabel: 'Enter amounts', repayCtaLabel: 'Enter amounts',
-      borrowTxSteps: [], repayTxSteps: [],
-      fetchBalances: mockFetchBalances, fetchPosition: mockFetchPosition,
+      borrowCtaLabel: 'Enter amounts',
+      repayCtaLabel: 'Enter amounts',
+      borrowTxSteps: [],
+      repayTxSteps: [],
+      fetchBalances: mockFetchBalances,
+      fetchPosition: mockFetchPosition,
       handleBorrowExecute: mockHandleBorrowExecute,
       handleRepayExecute: mockHandleRepayExecute,
       handleRepayAll: mockHandleRepayAll,
@@ -318,23 +341,43 @@ describe('MarketOperationsModal', () => {
 
     const { useMarketPosition } = await import('@/hooks/useMarketPosition');
     (useMarketPosition as ReturnType<typeof vi.fn>).mockReturnValue({
-      collateralAmount: '', setCollateralAmount: vi.fn(),
-      borrowAmount: '', setBorrowAmount: vi.fn(),
-      repayAmount: '', setRepayAmount: vi.fn(),
-      withdrawAmount: '', setWithdrawAmount: vi.fn(),
-      status: '', statusKind: 'idle', txHash: '',
-      isLoading: false, explorerUrl: 'https://basescan.org',
-      collateralBalance: null, loanBalance: null,
-      position: null, healthFactor: null, liquidationPrice: null,
-      oraclePrice: null, marketBorrowData: null,
+      collateralAmount: '',
+      setCollateralAmount: vi.fn(),
+      borrowAmount: '',
+      setBorrowAmount: vi.fn(),
+      repayAmount: '',
+      setRepayAmount: vi.fn(),
+      withdrawAmount: '',
+      setWithdrawAmount: vi.fn(),
+      status: '',
+      statusKind: 'idle',
+      txHash: '',
+      isLoading: false,
+      explorerUrl: 'https://basescan.org',
+      collateralBalance: null,
+      loanBalance: null,
+      position: null,
+      healthFactor: null,
+      liquidationPrice: null,
+      oraclePrice: null,
+      marketBorrowData: null,
       currentDebtAssets: 0n,
-      maxRepayAmount: null, maxBorrowAmount: null, maxWithdrawCollateral: null,
+      maxRepayAmount: null,
+      maxBorrowAmount: null,
+      maxWithdrawCollateral: null,
       simulation: null,
-      borrowValidation: { isValid: false, disabledReason: 'Add collateral to borrow', warnings: [] },
+      borrowValidation: {
+        isValid: false,
+        disabledReason: 'Add collateral to borrow',
+        warnings: [],
+      },
       repayValidation: { isValid: false, disabledReason: 'Enter an amount', warnings: [] },
-      borrowCtaLabel: 'Enter amounts', repayCtaLabel: 'Enter amounts',
-      borrowTxSteps: [], repayTxSteps: [],
-      fetchBalances: mockFetchBalances, fetchPosition: mockFetchPosition,
+      borrowCtaLabel: 'Enter amounts',
+      repayCtaLabel: 'Enter amounts',
+      borrowTxSteps: [],
+      repayTxSteps: [],
+      fetchBalances: mockFetchBalances,
+      fetchPosition: mockFetchPosition,
       handleBorrowExecute: mockHandleBorrowExecute,
       handleRepayExecute: mockHandleRepayExecute,
       handleRepayAll: mockHandleRepayAll,

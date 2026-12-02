@@ -1,9 +1,10 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { usePrivy } from '@privy-io/react-auth';
 import { ChevronDown } from 'lucide-react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+
 import { useChain } from '@/context/ChainContext';
 
 const navLinks = [
@@ -66,7 +67,11 @@ export default function Navbar() {
                 </option>
               ))}
             </select>
-            <ChevronDown size={12} strokeWidth={1.5} className="text-muted-foreground -ml-3 pointer-events-none" />
+            <ChevronDown
+              size={12}
+              strokeWidth={1.5}
+              className="text-muted-foreground -ml-3 pointer-events-none"
+            />
           </div>
         )}
         {!isLanding && ready && (

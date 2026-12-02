@@ -1,8 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import VaultOperationsModal from '@/components/VaultOperationsModal';
 import React from 'react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+
+import VaultOperationsModal from '@/components/VaultOperationsModal';
 
 const mockLogin = vi.fn();
 const mockHandleDeposit = vi.fn();
@@ -35,7 +36,12 @@ const mockVault = {
   symbol: 'gUSDCp',
   netApy: 0.0485,
   totalAssetsUsd: 50_000_000,
-  asset: { address: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', symbol: 'USDC', decimals: 6, priceUsd: 1.0 },
+  asset: {
+    address: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',
+    symbol: 'USDC',
+    decimals: 6,
+    priceUsd: 1.0,
+  },
   sharePrice: 1.05,
 };
 
@@ -167,7 +173,7 @@ describe('VaultOperationsModal', () => {
     render(<VaultOperationsModal vaultAddress="0x1111111111111111111111111111111111111111" />);
 
     // Click the CTA button (not the label)
-    const ctaButton = screen.getAllByText('Deposit USDC').find(el => el.tagName === 'BUTTON');
+    const ctaButton = screen.getAllByText('Deposit USDC').find((el) => el.tagName === 'BUTTON');
     expect(ctaButton).toBeDefined();
     await user.click(ctaButton!);
     // Review mode should appear

@@ -1,8 +1,6 @@
 import { WAD, ORACLE_PRICE_SCALE, INFINITE_HEALTH_FACTOR } from './constants';
 import {
   computeLTV,
-  computeHealthFactor,
-  computeLiquidationPrice,
   toAssetsUp,
   mulDivDown,
   wMulDown,
@@ -62,9 +60,7 @@ function buildSnapshot(
   collateralDecimals: number,
 ): PositionSnapshot {
   const ltv = computeLTV(borrowed, collateral, oraclePrice);
-  const ltvPercent = collateral > 0n && oraclePrice > 0n
-    ? (Number(ltv) / 1e16).toFixed(1)
-    : '0.0';
+  const ltvPercent = collateral > 0n && oraclePrice > 0n ? (Number(ltv) / 1e16).toFixed(1) : '0.0';
 
   // Compute HF from raw values (not shares)
   let hf: bigint;
@@ -94,7 +90,8 @@ function buildSnapshot(
     hfFormatted: formatHealthFactor(hf),
     hfColor: getHealthColor(hf),
     liqPrice,
-    liqPriceFormatted: liqPrice > 0n ? formatLiqPrice(liqPrice, loanDecimals, collateralDecimals) : '-',
+    liqPriceFormatted:
+      liqPrice > 0n ? formatLiqPrice(liqPrice, loanDecimals, collateralDecimals) : '-',
   };
 }
 
@@ -104,15 +101,26 @@ export function simulatePosition(input: SimulationInput): SimulationResult {
 
   // Current state
   const currentCollateral = position.collateral;
-  const currentBorrowed = position.borrowShares > 0n
-    ? toAssetsUp(position.borrowShares, totalBorrowAssets, totalBorrowShares)
-    : 0n;
+  const currentBorrowed =
+    position.borrowShares > 0n
+      ? toAssetsUp(position.borrowShares, totalBorrowAssets, totalBorrowShares)
+      : 0n;
 
-  const current = buildSnapshot(currentCollateral, currentBorrowed, oraclePrice, lltv, loanDecimals, collateralDecimals);
+  const current = buildSnapshot(
+    currentCollateral,
+    currentBorrowed,
+    oraclePrice,
+    lltv,
+    loanDecimals,
+    collateralDecimals,
+  );
 
   // Check if any action inputs exist
-  const hasInput = action.addCollateral > 0n || action.addBorrow > 0n
-    || action.repayAssets > 0n || action.withdrawCollateral > 0n;
+  const hasInput =
+    action.addCollateral > 0n ||
+    action.addBorrow > 0n ||
+    action.repayAssets > 0n ||
+    action.withdrawCollateral > 0n;
 
   if (!hasInput) {
     return {
@@ -137,7 +145,14 @@ export function simulatePosition(input: SimulationInput): SimulationResult {
     return b > action.repayAssets ? b - action.repayAssets : 0n;
   })();
 
-  const projected = buildSnapshot(projectedCollateral, projectedBorrowed, oraclePrice, lltv, loanDecimals, collateralDecimals);
+  const projected = buildSnapshot(
+    projectedCollateral,
+    projectedBorrowed,
+    oraclePrice,
+    lltv,
+    loanDecimals,
+    collateralDecimals,
+  );
 
   const exceedsLltv = projected.ltv >= lltv;
   const isLiquidatable = projected.hf < WAD && projectedBorrowed > 0n;
@@ -167,19 +182,24 @@ export function simulateVaultDeposit(
   assetPriceUsd: number,
   assetDecimals: number,
 ): VaultSimulationResult {
-  const currentUsdValue = Number(currentShares) / 1e18 * sharePriceUsd;
+  const currentUsdValue = (Number(currentShares) / 1e18) * sharePriceUsd;
   const hasInput = depositTokenAmount > 0n;
 
   if (!hasInput) {
-    return { currentShares, currentUsdValue, projectedShares: null, projectedUsdValue: null, hasInput: false };
+    return {
+      currentShares,
+      currentUsdValue,
+      projectedShares: null,
+      projectedUsdValue: null,
+      hasInput: false,
+    };
   }
 
   const depositUsd = Number(formatTokenAmount(depositTokenAmount, assetDecimals)) * assetPriceUsd;
   const projectedUsdValue = currentUsdValue + depositUsd;
   // Estimate shares: depositUsd / sharePriceUsd * 1e18
-  const projectedNewShares = sharePriceUsd > 0
-    ? BigInt(Math.floor(depositUsd / sharePriceUsd * 1e18))
-    : 0n;
+  const projectedNewShares =
+    sharePriceUsd > 0 ? BigInt(Math.floor((depositUsd / sharePriceUsd) * 1e18)) : 0n;
   const projectedShares = currentShares + projectedNewShares;
 
   return { currentShares, currentUsdValue, projectedShares, projectedUsdValue, hasInput: true };
@@ -190,17 +210,22 @@ export function simulateVaultWithdraw(
   sharePriceUsd: number,
   withdrawUsd: number,
 ): VaultSimulationResult {
-  const currentUsdValue = Number(currentShares) / 1e18 * sharePriceUsd;
+  const currentUsdValue = (Number(currentShares) / 1e18) * sharePriceUsd;
   const hasInput = withdrawUsd > 0;
 
   if (!hasInput) {
-    return { currentShares, currentUsdValue, projectedShares: null, projectedUsdValue: null, hasInput: false };
+    return {
+      currentShares,
+      currentUsdValue,
+      projectedShares: null,
+      projectedUsdValue: null,
+      hasInput: false,
+    };
   }
 
   const projectedUsdValue = Math.max(0, currentUsdValue - withdrawUsd);
-  const sharesToBurn = sharePriceUsd > 0
-    ? BigInt(Math.floor(withdrawUsd / sharePriceUsd * 1e18))
-    : 0n;
+  const sharesToBurn =
+    sharePriceUsd > 0 ? BigInt(Math.floor((withdrawUsd / sharePriceUsd) * 1e18)) : 0n;
   const projectedShares = currentShares > sharesToBurn ? currentShares - sharesToBurn : 0n;
 
   return { currentShares, currentUsdValue, projectedShares, projectedUsdValue, hasInput: true };
