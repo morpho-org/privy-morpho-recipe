@@ -1,16 +1,23 @@
 'use client';
 
+import { usePrivy } from '@privy-io/react-auth';
 import { useEffect, useState, useMemo } from 'react';
 
-import { usePrivy } from '@privy-io/react-auth';
 import { useSmartAccount } from '@/hooks/useSmartAccount';
-import { useVaults } from '@/hooks/useVaults';
 import { useVaultPosition } from '@/hooks/useVaultPosition';
-import { formatTokenAmount, formatVaultShares, getExplorerTxUrl, formatPercent, formatUsd } from '@/lib/utils';
+import { useVaults } from '@/hooks/useVaults';
 import { SIMULATE_ONLY_SENTINEL, STATUS_STYLES } from '@/lib/constants';
-import { validateDepositAction, validateWithdrawAction } from '@/lib/validation';
 import { simulateVaultDeposit, simulateVaultWithdraw } from '@/lib/simulate';
+import {
+  formatTokenAmount,
+  formatVaultShares,
+  getExplorerTxUrl,
+  formatPercent,
+  formatUsd,
+} from '@/lib/utils';
 import { parseTokenAmount } from '@/lib/utils';
+import { validateDepositAction, validateWithdrawAction } from '@/lib/validation';
+
 import { Button } from './ui/Button';
 import { Spinner } from './ui/Spinner';
 import { ValueTransition } from './ui/ValueTransition';
@@ -41,69 +48,122 @@ export default function VaultOperationsModal({ vaultAddress }: VaultOperationsMo
   }, [vaultAddress, selectedVaultAddress, setSelectedVaultAddress]);
 
   const {
-    depositAmount, setDepositAmount,
-    withdrawAmount, setWithdrawAmount,
-    status, statusKind, txHash,
-    shares, positionAssets, assetBalance,
-    isLoading, vaultSafetyWarning,
-    maxWithdrawUsd, explorerUrl,
-    handleDeposit, handleWithdrawAll, handleWithdrawAmount,
+    depositAmount,
+    setDepositAmount,
+    withdrawAmount,
+    setWithdrawAmount,
+    status,
+    statusKind,
+    txHash,
+    shares,
+    positionAssets,
+    assetBalance,
+    isLoading,
+    vaultSafetyWarning,
+    maxWithdrawUsd,
+    explorerUrl,
+    handleDeposit,
+    handleWithdrawAll,
+    handleWithdrawAmount,
   } = useVaultPosition({
-    selectedVaultAddress, assetDecimals, assetSymbol,
-    assetAddress, assetPriceUsd, sharePriceUsd,
+    selectedVaultAddress,
+    assetDecimals,
+    assetSymbol,
+    assetAddress,
+    assetPriceUsd,
+    sharePriceUsd,
   });
 
   const isAuthed = authenticated && !!address && isReady;
   const [vaultTab, setVaultTab] = useState<'deposit' | 'withdraw'>('deposit');
   const [reviewMode, setReviewMode] = useState(false);
 
-  useEffect(() => { setReviewMode(false); }, [vaultTab, selectedVaultAddress]);
+  useEffect(() => {
+    setReviewMode(false);
+  }, [vaultTab, selectedVaultAddress]);
 
   const vaultPositionUsd = maxWithdrawUsd !== null ? maxWithdrawUsd.toFixed(2) : null;
-  const vaultPositionAssets = positionAssets !== null
-    ? formatTokenAmount(positionAssets, assetDecimals)
-    : null;
-  const walletBalanceUsd = assetBalance !== null && assetPriceUsd
-    ? (parseFloat(formatTokenAmount(assetBalance, assetDecimals)) * assetPriceUsd).toFixed(2)
-    : null;
+  const vaultPositionAssets =
+    positionAssets !== null ? formatTokenAmount(positionAssets, assetDecimals) : null;
+  const walletBalanceUsd =
+    assetBalance !== null && assetPriceUsd
+      ? (parseFloat(formatTokenAmount(assetBalance, assetDecimals)) * assetPriceUsd).toFixed(2)
+      : null;
 
   // Validation
-  const depositValidation = useMemo(() => validateDepositAction({
-    depositAmount, assetDecimals,
-    assetBalance, isConnected: isAuthed, assetSymbol,
-  }), [depositAmount, assetDecimals, assetBalance, isAuthed, assetSymbol]);
+  const depositValidation = useMemo(
+    () =>
+      validateDepositAction({
+        depositAmount,
+        assetDecimals,
+        assetBalance,
+        isConnected: isAuthed,
+        assetSymbol,
+      }),
+    [depositAmount, assetDecimals, assetBalance, isAuthed, assetSymbol],
+  );
 
-  const withdrawValidation = useMemo(() => validateWithdrawAction({
-    withdrawAmount, shares,
-    maxWithdrawUsd: maxWithdrawUsd ?? 0, isConnected: isAuthed,
-  }), [withdrawAmount, shares, maxWithdrawUsd, isAuthed]);
+  const withdrawValidation = useMemo(
+    () =>
+      validateWithdrawAction({
+        withdrawAmount,
+        shares,
+        maxWithdrawUsd: maxWithdrawUsd ?? 0,
+        isConnected: isAuthed,
+      }),
+    [withdrawAmount, shares, maxWithdrawUsd, isAuthed],
+  );
 
   // Vault simulation
   const vaultSim = useMemo(() => {
     if (!shares || !sharePriceUsd || !assetPriceUsd) return null;
-    const hasInput = vaultTab === 'deposit'
-      ? !!depositAmount && parseFloat(depositAmount) > 0
-      : !!withdrawAmount && parseFloat(withdrawAmount) > 0;
+    const hasInput =
+      vaultTab === 'deposit'
+        ? !!depositAmount && parseFloat(depositAmount) > 0
+        : !!withdrawAmount && parseFloat(withdrawAmount) > 0;
     if (!hasInput) return null;
 
     if (vaultTab === 'deposit') {
       const depositParsed = (() => {
         if (!depositAmount || parseFloat(depositAmount) <= 0) return 0n;
-        try { return parseTokenAmount(depositAmount, assetDecimals); } catch { return 0n; }
+        try {
+          return parseTokenAmount(depositAmount, assetDecimals);
+        } catch {
+          return 0n;
+        }
       })();
-      return simulateVaultDeposit(shares, sharePriceUsd, depositParsed, assetPriceUsd, assetDecimals);
+      return simulateVaultDeposit(
+        shares,
+        sharePriceUsd,
+        depositParsed,
+        assetPriceUsd,
+        assetDecimals,
+      );
     } else {
       const withdrawUsd = parseFloat(withdrawAmount) || 0;
       return simulateVaultWithdraw(shares, sharePriceUsd, withdrawUsd);
     }
-  }, [vaultTab, shares, sharePriceUsd, assetPriceUsd, depositAmount, withdrawAmount, assetDecimals]);
+  }, [
+    vaultTab,
+    shares,
+    sharePriceUsd,
+    assetPriceUsd,
+    depositAmount,
+    withdrawAmount,
+    assetDecimals,
+  ]);
 
   const activeValidation = vaultTab === 'deposit' ? depositValidation : withdrawValidation;
   const canExecute = activeValidation.isValid && !isLoading && !!selectedVaultAddress;
 
-  const ctaLabel = vaultTab === 'deposit'
-    ? (depositAmount && parseFloat(depositAmount) > 0 ? `Deposit ${assetSymbol}` : 'Enter amount')
-    : (withdrawAmount && parseFloat(withdrawAmount) > 0 ? 'Withdraw' : 'Enter amount');
+  const ctaLabel =
+    vaultTab === 'deposit'
+      ? depositAmount && parseFloat(depositAmount) > 0
+        ? `Deposit ${assetSymbol}`
+        : 'Enter amount'
+      : withdrawAmount && parseFloat(withdrawAmount) > 0
+        ? 'Withdraw'
+        : 'Enter amount';
 
   const handleCtaClick = () => {
     if (!canExecute) return;
@@ -119,9 +179,10 @@ export default function VaultOperationsModal({ vaultAddress }: VaultOperationsMo
     setReviewMode(false);
   };
 
-  const actionSummary = vaultTab === 'deposit'
-    ? `Deposit ${depositAmount} ${assetSymbol} into vault`
-    : `Withdraw $${withdrawAmount} from vault`;
+  const actionSummary =
+    vaultTab === 'deposit'
+      ? `Deposit ${depositAmount} ${assetSymbol} into vault`
+      : `Withdraw $${withdrawAmount} from vault`;
 
   return (
     <div className="surface-card w-full p-5 h-full overflow-y-auto">
@@ -140,7 +201,9 @@ export default function VaultOperationsModal({ vaultAddress }: VaultOperationsMo
             </p>
           )}
           {isAuthed && (
-            <p className="text-xs text-muted-foreground font-mono break-all select-all mt-1">{address}</p>
+            <p className="text-xs text-muted-foreground font-mono break-all select-all mt-1">
+              {address}
+            </p>
           )}
         </div>
 
@@ -187,30 +250,50 @@ export default function VaultOperationsModal({ vaultAddress }: VaultOperationsMo
 
             {vaultSim && vaultSim.hasInput && (
               <div className="surface-elevated p-4 space-y-2 text-xs">
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 mb-2">Position Impact</p>
+                <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 mb-2">
+                  Position Impact
+                </p>
                 <ValueTransition
                   label="Position Value"
                   currentValue={`$${vaultSim.currentUsdValue.toFixed(2)}`}
-                  projectedValue={vaultSim.projectedUsdValue !== null ? `$${vaultSim.projectedUsdValue.toFixed(2)}` : null}
+                  projectedValue={
+                    vaultSim.projectedUsdValue !== null
+                      ? `$${vaultSim.projectedUsdValue.toFixed(2)}`
+                      : null
+                  }
                   currentColor="text-foreground"
                   projectedColor="text-foreground"
                 />
                 <ValueTransition
                   label="Vault Shares"
                   currentValue={formatVaultShares(vaultSim.currentShares)}
-                  projectedValue={vaultSim.projectedShares !== null ? formatVaultShares(vaultSim.projectedShares) : null}
+                  projectedValue={
+                    vaultSim.projectedShares !== null
+                      ? formatVaultShares(vaultSim.projectedShares)
+                      : null
+                  }
                 />
               </div>
             )}
 
             <div className="flex gap-2">
-              <Button variant="secondary" size="sm" className="flex-1" onClick={() => setReviewMode(false)} disabled={isLoading}>
+              <Button
+                variant="secondary"
+                size="sm"
+                className="flex-1"
+                onClick={() => setReviewMode(false)}
+                disabled={isLoading}
+              >
                 Back
               </Button>
-              <Button variant="accent" size="sm" className="flex-1" onClick={handleConfirm} disabled={isLoading}>
-                {isLoading ? (
-                  <Spinner />
-                ) : 'Confirm'}
+              <Button
+                variant="accent"
+                size="sm"
+                className="flex-1"
+                onClick={handleConfirm}
+                disabled={isLoading}
+              >
+                {isLoading ? <Spinner /> : 'Confirm'}
               </Button>
             </div>
           </div>
@@ -232,20 +315,30 @@ export default function VaultOperationsModal({ vaultAddress }: VaultOperationsMo
             </div>
 
             <div className="surface-elevated p-4 space-y-2 text-xs">
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 mb-2">Your Position</p>
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60 mb-2">
+                Your Position
+              </p>
               {vaultSim ? (
                 <>
                   <ValueTransition
                     label="Position Value"
                     currentValue={`$${vaultSim.currentUsdValue.toFixed(2)}`}
-                    projectedValue={vaultSim.hasInput && vaultSim.projectedUsdValue !== null ? `$${vaultSim.projectedUsdValue.toFixed(2)}` : null}
+                    projectedValue={
+                      vaultSim.hasInput && vaultSim.projectedUsdValue !== null
+                        ? `$${vaultSim.projectedUsdValue.toFixed(2)}`
+                        : null
+                    }
                     currentColor="text-foreground"
                     projectedColor="text-foreground"
                   />
                   <ValueTransition
                     label="Vault Shares"
                     currentValue={formatVaultShares(vaultSim.currentShares)}
-                    projectedValue={vaultSim.hasInput && vaultSim.projectedShares !== null ? formatVaultShares(vaultSim.projectedShares) : null}
+                    projectedValue={
+                      vaultSim.hasInput && vaultSim.projectedShares !== null
+                        ? formatVaultShares(vaultSim.projectedShares)
+                        : null
+                    }
                   />
                 </>
               ) : (
@@ -280,7 +373,9 @@ export default function VaultOperationsModal({ vaultAddress }: VaultOperationsMo
               </div>
               <div className="flex justify-end">
                 <span className="text-[10px] font-mono text-muted-foreground">
-                  {assetBalance !== null ? `${formatTokenAmount(assetBalance, assetDecimals)} ${assetSymbol}` : '—'}
+                  {assetBalance !== null
+                    ? `${formatTokenAmount(assetBalance, assetDecimals)} ${assetSymbol}`
+                    : '—'}
                 </span>
               </div>
             </div>
@@ -318,7 +413,8 @@ export default function VaultOperationsModal({ vaultAddress }: VaultOperationsMo
                     variant="secondary"
                     size="sm"
                     onClick={() => {
-                      if (assetBalance !== null) setDepositAmount(formatTokenAmount(assetBalance, assetDecimals));
+                      if (assetBalance !== null)
+                        setDepositAmount(formatTokenAmount(assetBalance, assetDecimals));
                     }}
                     disabled={!assetBalance || assetBalance === 0n}
                   >
@@ -329,7 +425,9 @@ export default function VaultOperationsModal({ vaultAddress }: VaultOperationsMo
                 {selectedVault && selectedVault.netApy != null && (
                   <div className="flex items-center justify-between text-xs px-1">
                     <span className="text-muted-foreground">Estimated APY</span>
-                    <span className="font-mono text-accent">{formatPercent(selectedVault.netApy)}</span>
+                    <span className="font-mono text-accent">
+                      {formatPercent(selectedVault.netApy)}
+                    </span>
                   </div>
                 )}
               </div>
@@ -370,7 +468,9 @@ export default function VaultOperationsModal({ vaultAddress }: VaultOperationsMo
                     variant="destructive"
                     size="xs"
                     className="w-full"
-                    onClick={async () => { await handleWithdrawAll(); }}
+                    onClick={async () => {
+                      await handleWithdrawAll();
+                    }}
                     disabled={isLoading || !shares || shares === 0n}
                   >
                     {isLoading ? '...' : 'Withdraw All Shares'}
@@ -387,9 +487,7 @@ export default function VaultOperationsModal({ vaultAddress }: VaultOperationsMo
                 onClick={handleCtaClick}
                 disabled={!canExecute}
               >
-                {isLoading ? (
-                  <Spinner />
-                ) : ctaLabel}
+                {isLoading ? <Spinner /> : ctaLabel}
               </Button>
               {!activeValidation.isValid && activeValidation.disabledReason && (
                 <p className="text-[10px] text-muted-foreground/60 text-center">
@@ -401,9 +499,7 @@ export default function VaultOperationsModal({ vaultAddress }: VaultOperationsMo
             {status && statusKind !== 'idle' && (
               <div className={`rounded-md p-3 ${STATUS_STYLES[statusKind]}`}>
                 <p className="text-xs">
-                  {isLoading && (
-                    <Spinner className="w-3 h-3 mr-2 align-middle" />
-                  )}
+                  {isLoading && <Spinner className="w-3 h-3 mr-2 align-middle" />}
                   {status}
                 </p>
                 {txHash && txHash !== SIMULATE_ONLY_SENTINEL && explorerUrl && (

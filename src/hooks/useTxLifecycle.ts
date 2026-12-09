@@ -31,30 +31,30 @@ export function useTxLifecycle() {
     setTxHash('');
   }, []);
 
-  const executeTx = useCallback(async (
-    messages: TxMessages,
-    execute: (controls: TxControls) => Promise<void>,
-  ) => {
-    setIsLoading(true);
-    setStatusRaw(messages.start);
-    setStatusKind('processing');
-    setTxHash('');
-    try {
-      await execute({
-        setTxHash,
-        setStatus: (msg: string, kind?: StatusKind) => {
-          setStatusRaw(msg);
-          setStatusKind(kind ?? 'success');
-        },
-      });
-    } catch (error) {
-      console.error(error);
-      setStatusRaw(messages.error);
-      setStatusKind('error');
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+  const executeTx = useCallback(
+    async (messages: TxMessages, execute: (controls: TxControls) => Promise<void>) => {
+      setIsLoading(true);
+      setStatusRaw(messages.start);
+      setStatusKind('processing');
+      setTxHash('');
+      try {
+        await execute({
+          setTxHash,
+          setStatus: (msg: string, kind?: StatusKind) => {
+            setStatusRaw(msg);
+            setStatusKind(kind ?? 'success');
+          },
+        });
+      } catch (error) {
+        console.error(error);
+        setStatusRaw(messages.error);
+        setStatusKind('error');
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [],
+  );
 
   // Auto-clear status after 10 seconds when not loading
   useEffect(() => {

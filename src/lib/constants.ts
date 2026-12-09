@@ -1,5 +1,5 @@
-import { parseAbi } from 'viem';
 import { blueAbi, vaultV2Abi, blueOracleAbi } from '@morpho-org/blue-sdk-viem';
+import { parseAbi } from 'viem';
 
 export const MORPHO_CORE_ADDRESS = '0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb' as const;
 

@@ -2,8 +2,10 @@
 
 import { useCallback } from 'react';
 import { useWalletClient, useAccount } from 'wagmi';
-import { usePublicClient } from './usePublicClient';
+
 import { useChain } from '@/context/ChainContext';
+
+import { usePublicClient } from './usePublicClient';
 
 export interface Call {
   to: `0x${string}`;
@@ -18,7 +20,7 @@ export function useSmartAccount() {
   const { selectedChain } = useChain();
 
   const sendBatchTransaction = useCallback(
-    async (calls: Call[]): Promise<{ hash: string; wasBatched: boolean }> => {
+    async (calls: Call[]): Promise<{ hash: string | undefined; wasBatched: boolean }> => {
       if (!walletClient) throw new Error('Wallet not connected');
       const hashes: string[] = [];
       for (const call of calls) {
@@ -34,7 +36,7 @@ export function useSmartAccount() {
       }
       return { hash: hashes[hashes.length - 1], wasBatched: false };
     },
-    [walletClient, publicClient, selectedChain]
+    [walletClient, publicClient, selectedChain],
   );
 
   const sendSingleTransaction = useCallback(
@@ -48,7 +50,7 @@ export function useSmartAccount() {
         account: walletClient.account,
       });
     },
-    [walletClient, selectedChain]
+    [walletClient, selectedChain],
   );
 
   return {

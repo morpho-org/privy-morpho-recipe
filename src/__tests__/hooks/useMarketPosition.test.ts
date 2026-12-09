@@ -1,7 +1,8 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+
 import { useMarketPosition } from '@/hooks/useMarketPosition';
-import { WAD, INFINITE_HEALTH_FACTOR } from '@/lib/constants';
+import { WAD } from '@/lib/constants';
 
 const mockSendBatchTransaction = vi.fn();
 const mockSendSingleTransaction = vi.fn();
@@ -45,12 +46,7 @@ const morphoMocks = vi.hoisted(() => {
     mockResolveRequirements: vi.fn().mockResolvedValue(undefined),
   };
 });
-const {
-  mockSdkPosition,
-  mockSdkMarket,
-  mockSendBuiltTx,
-  mockResolveRequirements,
-} = morphoMocks;
+const { mockSdkPosition, mockSdkMarket, mockSendBuiltTx, mockResolveRequirements } = morphoMocks;
 
 vi.mock('@/context/ChainContext', () => ({
   useChain: vi.fn(() => ({
@@ -100,8 +96,8 @@ function multicallResults(...values: unknown[]) {
 const marketParams = {
   loanToken: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48' as `0x${string}`,
   collateralToken: '0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf' as `0x${string}`,
-  oracle: '0x' + 'cc'.repeat(20) as `0x${string}`,
-  irm: '0x' + 'bb'.repeat(20) as `0x${string}`,
+  oracle: ('0x' + 'cc'.repeat(20)) as `0x${string}`,
+  irm: ('0x' + 'bb'.repeat(20)) as `0x${string}`,
   lltv: (86n * WAD) / 100n,
 };
 
@@ -126,11 +122,13 @@ function setupDefaultMulticall() {
     // fetchBalances multicall
     .mockResolvedValueOnce(multicallResults(0n, 0n, 0n, 0n))
     // fetchPosition multicall
-    .mockResolvedValueOnce(multicallResults(
-      [0n, 0n, 0n], // position
-      [0n, 0n, 0n, 0n, 0n, 0n], // market
-      0n, // oracle price
-    ));
+    .mockResolvedValueOnce(
+      multicallResults(
+        [0n, 0n, 0n], // position
+        [0n, 0n, 0n, 0n, 0n, 0n], // market
+        0n, // oracle price
+      ),
+    );
 }
 
 describe('useMarketPosition', () => {
@@ -156,7 +154,7 @@ describe('useMarketPosition', () => {
 
   it('fetches balances on mount', async () => {
     setupDefaultMulticall();
-    const { result } = renderHook(() => useMarketPosition(defaultMarketInfo));
+    renderHook(() => useMarketPosition(defaultMarketInfo));
 
     await waitFor(() => {
       expect(mockMulticall).toHaveBeenCalled();
@@ -172,18 +170,22 @@ describe('useMarketPosition', () => {
 
     mockMulticall
       // fetchBalances
-      .mockResolvedValueOnce(multicallResults(
-        5n * 10n ** 7n, // collateral balance
-        100_000n * 10n ** 6n, // loan balance
-        0n, // collateral allowance
-        0n, // loan allowance
-      ))
+      .mockResolvedValueOnce(
+        multicallResults(
+          5n * 10n ** 7n, // collateral balance
+          100_000n * 10n ** 6n, // loan balance
+          0n, // collateral allowance
+          0n, // loan allowance
+        ),
+      )
       // fetchPosition
-      .mockResolvedValueOnce(multicallResults(
-        [0n, borrowShares, collateral],
-        [0n, 0n, totalBorrowAssets, totalBorrowShares, 0n, 0n],
-        oraclePrice,
-      ));
+      .mockResolvedValueOnce(
+        multicallResults(
+          [0n, borrowShares, collateral],
+          [0n, 0n, totalBorrowAssets, totalBorrowShares, 0n, 0n],
+          oraclePrice,
+        ),
+      );
 
     const { result } = renderHook(() => useMarketPosition(defaultMarketInfo));
 
@@ -203,15 +205,15 @@ describe('useMarketPosition', () => {
   it('health factor is null when no debt', async () => {
     mockMulticall
       // fetchBalances
-      .mockResolvedValueOnce(multicallResults(
-        5n * 10n ** 7n, 100_000n * 10n ** 6n, 0n, 0n,
-      ))
+      .mockResolvedValueOnce(multicallResults(5n * 10n ** 7n, 100_000n * 10n ** 6n, 0n, 0n))
       // fetchPosition
-      .mockResolvedValueOnce(multicallResults(
-        [0n, 0n, 1n * 10n ** 8n], // position with no debt
-        [0n, 0n, 0n, 0n, 0n, 0n],
-        60000n * 10n ** 34n,
-      ));
+      .mockResolvedValueOnce(
+        multicallResults(
+          [0n, 0n, 1n * 10n ** 8n], // position with no debt
+          [0n, 0n, 0n, 0n, 0n, 0n],
+          60000n * 10n ** 34n,
+        ),
+      );
 
     const { result } = renderHook(() => useMarketPosition(defaultMarketInfo));
 
@@ -293,10 +295,12 @@ describe('useMarketPosition', () => {
       // post-tx fetches
       .mockResolvedValue(multicallResults(0n, 0n, 0n, 0n));
 
-    const { result } = renderHook(() => useMarketPosition({
-      ...defaultMarketInfo,
-      activeTab: 'repay',
-    }));
+    const { result } = renderHook(() =>
+      useMarketPosition({
+        ...defaultMarketInfo,
+        activeTab: 'repay',
+      }),
+    );
     await waitFor(() => expect(mockMulticall).toHaveBeenCalled());
 
     act(() => result.current.setRepayAmount('100'));
@@ -317,11 +321,13 @@ describe('useMarketPosition', () => {
       // initial fetchBalances
       .mockResolvedValueOnce(multicallResults(0n, 0n, 0n, 0n))
       // initial fetchPosition
-      .mockResolvedValueOnce(multicallResults(
-        [0n, 0n, 0n],
-        [0n, 0n, totalBorrowAssets, totalBorrowShares, 0n, 0n],
-        60000n * 10n ** 34n,
-      ))
+      .mockResolvedValueOnce(
+        multicallResults(
+          [0n, 0n, 0n],
+          [0n, 0n, totalBorrowAssets, totalBorrowShares, 0n, 0n],
+          60000n * 10n ** 34n,
+        ),
+      )
       // post-tx fetches
       .mockResolvedValue(multicallResults(0n, 0n, 0n, 0n));
 
@@ -331,17 +337,21 @@ describe('useMarketPosition', () => {
       borrowAssets: 50_000n * 10n ** 6n,
     });
 
-    const { result } = renderHook(() => useMarketPosition({
-      ...defaultMarketInfo,
-      activeTab: 'repay',
-    }));
+    const { result } = renderHook(() =>
+      useMarketPosition({
+        ...defaultMarketInfo,
+        activeTab: 'repay',
+      }),
+    );
     await waitFor(() => expect(mockMulticall).toHaveBeenCalled());
 
     await act(async () => {
       await result.current.handleRepayAll();
     });
 
-    expect(mockSdkMarket.repay).toHaveBeenCalledWith(expect.objectContaining({ shares: borrowShares }));
+    expect(mockSdkMarket.repay).toHaveBeenCalledWith(
+      expect.objectContaining({ shares: borrowShares }),
+    );
     expect(mockSendBuiltTx).toHaveBeenCalled();
     expect(result.current.status).toContain('All debt repaid');
   });
@@ -352,11 +362,13 @@ describe('useMarketPosition', () => {
 
     mockMulticall
       .mockResolvedValueOnce(multicallResults(0n, 0n, 0n, 0n))
-      .mockResolvedValueOnce(multicallResults(
-        [0n, 0n, 0n],
-        [0n, 0n, totalBorrowAssets, totalBorrowShares, 0n, 0n],
-        60000n * 10n ** 34n,
-      ))
+      .mockResolvedValueOnce(
+        multicallResults(
+          [0n, 0n, 0n],
+          [0n, 0n, totalBorrowAssets, totalBorrowShares, 0n, 0n],
+          60000n * 10n ** 34n,
+        ),
+      )
       .mockResolvedValue(multicallResults(0n, 0n, 0n, 0n));
 
     mockSdkMarket.getPositionData.mockResolvedValueOnce({
@@ -365,10 +377,12 @@ describe('useMarketPosition', () => {
       borrowAssets: 0n,
     });
 
-    const { result } = renderHook(() => useMarketPosition({
-      ...defaultMarketInfo,
-      activeTab: 'repay',
-    }));
+    const { result } = renderHook(() =>
+      useMarketPosition({
+        ...defaultMarketInfo,
+        activeTab: 'repay',
+      }),
+    );
     await waitFor(() => expect(mockMulticall).toHaveBeenCalled());
 
     await act(async () => {

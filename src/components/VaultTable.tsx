@@ -1,10 +1,13 @@
 'use client';
 
-import { useState } from 'react';
 import { motion } from 'framer-motion';
+import { useState } from 'react';
+
 import type { useVaults } from '@/hooks/useVaults';
+
 import { useChain } from '@/context/ChainContext';
 import { formatUsd, formatPercent } from '@/lib/utils';
+
 import TableSkeleton from './ui/TableSkeleton';
 
 interface VaultTableProps {
@@ -66,7 +69,13 @@ function ApyCell({ vault }: { vault: Vault }) {
   );
 }
 
-export default function VaultTable({ vaults, onSelect, selectedAddress, loading, error }: VaultTableProps) {
+export default function VaultTable({
+  vaults,
+  onSelect,
+  selectedAddress,
+  loading,
+  error,
+}: VaultTableProps) {
   const compact = !!selectedAddress;
   const { selectedChain } = useChain();
 
@@ -79,7 +88,10 @@ export default function VaultTable({ vaults, onSelect, selectedAddress, loading,
   }
 
   const headers = (
-    <div className={`grid ${compact ? 'gap-3 px-3 py-2 text-xs' : 'gap-4 px-5 py-3 text-label'} border-b border-white/[0.05]`} style={{ gridTemplateColumns: '0.7fr 1.5fr 1fr 1fr 1fr 0.7fr' }}>
+    <div
+      className={`grid ${compact ? 'gap-3 px-3 py-2 text-xs' : 'gap-4 px-5 py-3 text-label'} border-b border-white/[0.05]`}
+      style={{ gridTemplateColumns: '0.7fr 1.5fr 1fr 1fr 1fr 0.7fr' }}
+    >
       <span>Network</span>
       <span>Vault</span>
       <span className="text-right">Deposits</span>
@@ -124,7 +136,9 @@ export default function VaultTable({ vaults, onSelect, selectedAddress, loading,
               isSelected ? 'bg-accent/10 border-l-2 border-l-accent' : ''
             }`}
           >
-            <span className={`${cellText} text-muted-foreground truncate`}>{selectedChain.name}</span>
+            <span className={`${cellText} text-muted-foreground truncate`}>
+              {selectedChain.name}
+            </span>
             <span className={`${cellText} font-medium text-foreground truncate`}>{v.name}</span>
             <span className={`${cellText} font-mono text-muted-foreground text-right truncate`}>
               {formatUsd(v.totalAssetsUsd)}
@@ -134,6 +148,7 @@ export default function VaultTable({ vaults, onSelect, selectedAddress, loading,
             </span>
             <div className={`${cellText} text-muted-foreground truncate flex items-center gap-1`}>
               {curator?.image && (
+                // oxlint-disable-next-line nextjs/no-img-element -- Curator images come from dynamic hosts.
                 <img src={curator.image} alt="" className="w-4 h-4 rounded-full shrink-0" />
               )}
               <span className="truncate">{curator?.name ?? '—'}</span>

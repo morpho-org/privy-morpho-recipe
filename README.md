@@ -10,7 +10,7 @@ This is an **educational demonstration** showcasing integration patterns between
 
 - Always exercise caution when interacting with real smart contracts and funds
 - Always use minimal amounts
-- Never Hardcode any private keys 
+- Never Hardcode any private keys
 - Consider professional security audits for production applications
 
 ## Overview
@@ -73,24 +73,24 @@ pnpm dev
 
 ### Core Components
 
-| Component | Purpose |
-|-----------|---------|
+| Component               | Purpose                                                         |
+| ----------------------- | --------------------------------------------------------------- |
 | `MarketOperationsModal` | Borrow/repay panel with simulation, validation, and review step |
-| `VaultOperationsModal` | Deposit/withdraw panel with value transitions and review step |
-| `MarketTable` | Top 50 markets by size with rate, utilization, and liquidity |
-| `VaultTable` | Top 20 vaults by TVL with APY breakdown and curator info |
-| `SimulationSummary` | Before/after position projections (collateral, debt, LTV, HF) |
-| `ReviewStep` | Inline transaction review before wallet execution |
+| `VaultOperationsModal`  | Deposit/withdraw panel with value transitions and review step   |
+| `MarketTable`           | Top 50 markets by size with rate, utilization, and liquidity    |
+| `VaultTable`            | Top 20 vaults by TVL with APY breakdown and curator info        |
+| `SimulationSummary`     | Before/after position projections (collateral, debt, LTV, HF)   |
+| `ReviewStep`            | Inline transaction review before wallet execution               |
 
 ### Hooks
 
-| Hook | Purpose |
-|------|---------|
-| `useMarketPosition` | Borrow position state, simulation, validation, transaction handlers |
-| `useVaultPosition` | Vault deposit/withdraw state, slippage detection, safety checks |
-| `useMarkets` / `useVaults` | GraphQL data fetching and market/vault selection |
-| `useSmartAccount` | Privy wallet integration for transaction signing |
-| `useTxLifecycle` | Transaction state machine (processing, success, error) |
+| Hook                       | Purpose                                                             |
+| -------------------------- | ------------------------------------------------------------------- |
+| `useMarketPosition`        | Borrow position state, simulation, validation, transaction handlers |
+| `useVaultPosition`         | Vault deposit/withdraw state, slippage detection, safety checks     |
+| `useMarkets` / `useVaults` | GraphQL data fetching and market/vault selection                    |
+| `useSmartAccount`          | Privy wallet integration for transaction signing                    |
+| `useTxLifecycle`           | Transaction state machine (processing, success, error)              |
 
 ### Data Flow
 
@@ -112,15 +112,15 @@ Review step → Wallet execution via Privy wallet client
 
 ### Libraries
 
-| Library | Purpose |
-|---------|---------|
-| `@privy-io/react-auth` | Wallet authentication and embedded wallets |
-| `@morpho-org/morpho-sdk` | Recommended Morpho SDK for building VaultV2 and MarketV1 transactions, resolving approvals, Permit/Permit2 signatures, and Morpho authorizations |
-| `@morpho-org/blue-sdk` | Morpho market params and offchain entity types used by the SDK flow |
-| `@morpho-org/blue-sdk-viem` | Morpho contract ABIs and viem-compatible helpers |
-| `@apollo/client` | GraphQL data fetching from Morpho API |
-| `wagmi` + `viem` | Blockchain interactions and contract calls |
-| `framer-motion` | UI animations |
+| Library                     | Purpose                                                                                                                                          |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@privy-io/react-auth`      | Wallet authentication and embedded wallets                                                                                                       |
+| `@morpho-org/morpho-sdk`    | Recommended Morpho SDK for building VaultV2 and MarketV1 transactions, resolving approvals, Permit/Permit2 signatures, and Morpho authorizations |
+| `@morpho-org/blue-sdk`      | Morpho market params and offchain entity types used by the SDK flow                                                                              |
+| `@morpho-org/blue-sdk-viem` | Morpho contract ABIs and viem-compatible helpers                                                                                                 |
+| `@apollo/client`            | GraphQL data fetching from Morpho API                                                                                                            |
+| `wagmi` + `viem`            | Blockchain interactions and contract calls                                                                                                       |
+| `framer-motion`             | UI animations                                                                                                                                    |
 
 ## Extending This Recipe
 

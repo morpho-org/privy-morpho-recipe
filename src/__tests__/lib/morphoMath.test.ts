@@ -1,4 +1,12 @@
 import { describe, it, expect } from 'vitest';
+
+import {
+  WAD,
+  ORACLE_PRICE_SCALE,
+  VIRTUAL_SHARES,
+  VIRTUAL_ASSETS,
+  INFINITE_HEALTH_FACTOR,
+} from '@/lib/constants';
 import {
   mulDivDown,
   mulDivUp,
@@ -11,13 +19,6 @@ import {
   getHealthColor,
   formatLiqPrice,
 } from '@/lib/morphoMath';
-import {
-  WAD,
-  ORACLE_PRICE_SCALE,
-  VIRTUAL_SHARES,
-  VIRTUAL_ASSETS,
-  INFINITE_HEALTH_FACTOR,
-} from '@/lib/constants';
 
 describe('mulDivDown', () => {
   it('rounds down', () => {
@@ -115,21 +116,14 @@ describe('toAssetsUp', () => {
 
 describe('computeHealthFactor', () => {
   it('returns INFINITE_HEALTH_FACTOR when borrowShares is zero', () => {
-    expect(
-      computeHealthFactor(1000n, 0n, ORACLE_PRICE_SCALE, WAD, 1000n, 1000n),
-    ).toBe(INFINITE_HEALTH_FACTOR);
+    expect(computeHealthFactor(1000n, 0n, ORACLE_PRICE_SCALE, WAD, 1000n, 1000n)).toBe(
+      INFINITE_HEALTH_FACTOR,
+    );
   });
 
   it('returns INFINITE_HEALTH_FACTOR when borrowedAssets rounds to zero', () => {
     // Very small borrowShares with large totalBorrowShares → rounds to 0
-    const hf = computeHealthFactor(
-      1000n,
-      1n,
-      ORACLE_PRICE_SCALE,
-      WAD,
-      0n,
-      10n ** 18n,
-    );
+    const hf = computeHealthFactor(1000n, 1n, ORACLE_PRICE_SCALE, WAD, 0n, 10n ** 18n);
     // toAssetsUp(1, 0, 1e18) = (1*(0+1) + (1e18+1e6) - 1) / (1e18+1e6) = 1
     // This won't be zero, so let's just check it's > WAD (healthy)
     expect(hf > 0n).toBe(true);

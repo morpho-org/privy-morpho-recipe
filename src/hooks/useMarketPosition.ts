@@ -1,11 +1,16 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { MarketParams } from '@morpho-org/blue-sdk';
 import type { RequirementSignature, Transaction } from '@morpho-org/morpho-sdk';
-import { useWalletClient } from 'wagmi';
-import { base } from 'viem/chains';
 
+import { MarketParams } from '@morpho-org/blue-sdk';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { base } from 'viem/chains';
+import { useWalletClient } from 'wagmi';
+
+import { useChain } from '@/context/ChainContext';
+import { usePublicClient } from '@/hooks/usePublicClient';
+import { useSmartAccount } from '@/hooks/useSmartAccount';
+import { useTxLifecycle } from '@/hooks/useTxLifecycle';
 import {
   MORPHO_CORE_ADDRESS,
   ERC20_ABI,
@@ -13,33 +18,12 @@ import {
   MORPHO_ORACLE_ABI,
   BORROW_SAFETY_BUFFER,
 } from '@/lib/constants';
-
 import {
   computeHealthFactor,
   computeLiquidationPrice,
   computeMaxBorrow,
   toAssetsUp,
 } from '@/lib/morphoMath';
-
-import {
-  formatTokenAmount,
-  parseTokenAmount,
-  isZero,
-  validateAmount,
-} from '@/lib/utils';
-
-import { simulatePosition, type SimulationResult } from '@/lib/simulate';
-import {
-  validateBorrowAction,
-  validateRepayAction,
-  type ValidationResult,
-} from '@/lib/validation';
-
-import { useSmartAccount } from '@/hooks/useSmartAccount';
-import { usePublicClient } from '@/hooks/usePublicClient';
-import { useTxLifecycle } from '@/hooks/useTxLifecycle';
-import { useChain } from '@/context/ChainContext';
-import { withRetry } from '@/lib/retry';
 import {
   createMorphoClient,
   getWalletClientAddress,
@@ -47,6 +31,10 @@ import {
   resolveRequirements,
   sendBuiltTx,
 } from '@/lib/morphoSdk';
+import { withRetry } from '@/lib/retry';
+import { simulatePosition, type SimulationResult } from '@/lib/simulate';
+import { formatTokenAmount, parseTokenAmount, isZero, validateAmount } from '@/lib/utils';
+import { validateBorrowAction, validateRepayAction, type ValidationResult } from '@/lib/validation';
 
 export interface TxStep {
   label: string;
@@ -95,7 +83,8 @@ export function useMarketPosition(market: MarketInfo) {
     activeTab,
   } = market;
 
-  const { status, statusKind, setStatus, txHash, isLoading, executeTx, resetTxState } = useTxLifecycle();
+  const { status, statusKind, setStatus, txHash, isLoading, executeTx, resetTxState } =
+    useTxLifecycle();
 
   const [collateralAmount, setCollateralAmount] = useState('');
   const [borrowAmount, setBorrowAmount] = useState('');
@@ -111,7 +100,10 @@ export function useMarketPosition(market: MarketInfo) {
   const [healthFactor, setHealthFactor] = useState<bigint | null>(null);
   const [liquidationPrice, setLiquidationPrice] = useState<bigint | null>(null);
   const [oraclePrice, setOraclePrice] = useState<bigint | null>(null);
-  const [marketBorrowData, setMarketBorrowData] = useState<{ totalAssets: bigint; totalShares: bigint } | null>(null);
+  const [marketBorrowData, setMarketBorrowData] = useState<{
+    totalAssets: bigint;
+    totalShares: bigint;
+  } | null>(null);
 
   // Allowance state
   const [collateralAllowance, setCollateralAllowance] = useState<bigint | null>(null);
@@ -124,30 +116,43 @@ export function useMarketPosition(market: MarketInfo) {
 
   const currentDebtAssets = useMemo(() => {
     if (!position || position.borrowShares === 0n || !marketBorrowData) return 0n;
-    return toAssetsUp(position.borrowShares, marketBorrowData.totalAssets, marketBorrowData.totalShares);
+    return toAssetsUp(
+      position.borrowShares,
+      marketBorrowData.totalAssets,
+      marketBorrowData.totalShares,
+    );
   }, [position, marketBorrowData]);
 
-  const maxRepayAmount = (loanBalance !== null && loanBalance > 0n)
-    ? parseFloat(formatTokenAmount(loanBalance, loanDecimals))
-    : null;
+  const maxRepayAmount =
+    loanBalance !== null && loanBalance > 0n
+      ? parseFloat(formatTokenAmount(loanBalance, loanDecimals))
+      : null;
 
-  const maxWithdrawCollateral = (position && position.collateral > 0n)
-    ? parseFloat(formatTokenAmount(position.collateral, collateralDecimals))
-    : null;
+  const maxWithdrawCollateral =
+    position && position.collateral > 0n
+      ? parseFloat(formatTokenAmount(position.collateral, collateralDecimals))
+      : null;
 
-  const maxBorrowRaw = (position && oraclePrice && oraclePrice > 0n && marketBorrowData)
-    ? computeMaxBorrow(
-        position.collateral,
-        oraclePrice,
-        marketLltv,
-        position.borrowShares,
-        marketBorrowData.totalAssets,
-        marketBorrowData.totalShares,
-      )
-    : null;
-  const maxBorrowAmount = maxBorrowRaw !== null
-    ? Math.max(0, parseFloat(formatTokenAmount(maxBorrowRaw * BORROW_SAFETY_BUFFER / 1000n, loanDecimals)))
-    : null;
+  const maxBorrowRaw =
+    position && oraclePrice && oraclePrice > 0n && marketBorrowData
+      ? computeMaxBorrow(
+          position.collateral,
+          oraclePrice,
+          marketLltv,
+          position.borrowShares,
+          marketBorrowData.totalAssets,
+          marketBorrowData.totalShares,
+        )
+      : null;
+  const maxBorrowAmount =
+    maxBorrowRaw !== null
+      ? Math.max(
+          0,
+          parseFloat(
+            formatTokenAmount((maxBorrowRaw * BORROW_SAFETY_BUFFER) / 1000n, loanDecimals),
+          ),
+        )
+      : null;
 
   // --- Simulation ---
 
@@ -156,23 +161,28 @@ export function useMarketPosition(market: MarketInfo) {
 
     const parseAmount = (val: string, decimals: number): bigint => {
       if (!val || parseFloat(val) <= 0) return 0n;
-      try { return parseTokenAmount(val, decimals); } catch { return 0n; }
+      try {
+        return parseTokenAmount(val, decimals);
+      } catch {
+        return 0n;
+      }
     };
 
     // Only include amounts relevant to the active tab to prevent cross-tab leakage
-    const action = activeTab === 'borrow'
-      ? {
-          addCollateral: parseAmount(collateralAmount, collateralDecimals),
-          addBorrow: parseAmount(borrowAmount, loanDecimals),
-          repayAssets: 0n,
-          withdrawCollateral: 0n,
-        }
-      : {
-          addCollateral: 0n,
-          addBorrow: 0n,
-          repayAssets: parseAmount(repayAmount, loanDecimals),
-          withdrawCollateral: parseAmount(withdrawAmount, collateralDecimals),
-        };
+    const action =
+      activeTab === 'borrow'
+        ? {
+            addCollateral: parseAmount(collateralAmount, collateralDecimals),
+            addBorrow: parseAmount(borrowAmount, loanDecimals),
+            repayAssets: 0n,
+            withdrawCollateral: 0n,
+          }
+        : {
+            addCollateral: 0n,
+            addBorrow: 0n,
+            repayAssets: parseAmount(repayAmount, loanDecimals),
+            withdrawCollateral: parseAmount(withdrawAmount, collateralDecimals),
+          };
 
     return simulatePosition({
       position: { collateral: position.collateral, borrowShares: position.borrowShares },
@@ -186,7 +196,19 @@ export function useMarketPosition(market: MarketInfo) {
       loanDecimals,
       collateralDecimals,
     });
-  }, [position, oraclePrice, marketBorrowData, marketLltv, collateralAmount, borrowAmount, repayAmount, withdrawAmount, loanDecimals, collateralDecimals, activeTab]);
+  }, [
+    position,
+    oraclePrice,
+    marketBorrowData,
+    marketLltv,
+    collateralAmount,
+    borrowAmount,
+    repayAmount,
+    withdrawAmount,
+    loanDecimals,
+    collateralDecimals,
+    activeTab,
+  ]);
 
   // --- Validation ---
 
@@ -197,7 +219,9 @@ export function useMarketPosition(market: MarketInfo) {
       collateralDecimals,
       loanDecimals,
       collateralBalance,
-      position: position ? { collateral: position.collateral, borrowShares: position.borrowShares } : null,
+      position: position
+        ? { collateral: position.collateral, borrowShares: position.borrowShares }
+        : null,
       oraclePrice,
       marketLltv,
       marketBorrowData,
@@ -206,7 +230,20 @@ export function useMarketPosition(market: MarketInfo) {
       loanSymbol,
       collateralSymbol,
     });
-  }, [collateralAmount, borrowAmount, collateralDecimals, loanDecimals, collateralBalance, position, oraclePrice, marketLltv, marketBorrowData, isConnected, loanSymbol, collateralSymbol]);
+  }, [
+    collateralAmount,
+    borrowAmount,
+    collateralDecimals,
+    loanDecimals,
+    collateralBalance,
+    position,
+    oraclePrice,
+    marketLltv,
+    marketBorrowData,
+    isConnected,
+    loanSymbol,
+    collateralSymbol,
+  ]);
 
   const repayValidation: ValidationResult = useMemo(() => {
     return validateRepayAction({
@@ -215,7 +252,9 @@ export function useMarketPosition(market: MarketInfo) {
       loanDecimals,
       collateralDecimals,
       loanBalance,
-      position: position ? { collateral: position.collateral, borrowShares: position.borrowShares } : null,
+      position: position
+        ? { collateral: position.collateral, borrowShares: position.borrowShares }
+        : null,
       oraclePrice,
       marketLltv,
       marketBorrowData,
@@ -223,7 +262,20 @@ export function useMarketPosition(market: MarketInfo) {
       loanSymbol,
       collateralSymbol,
     });
-  }, [repayAmount, withdrawAmount, loanDecimals, collateralDecimals, loanBalance, position, oraclePrice, marketLltv, marketBorrowData, isConnected, loanSymbol, collateralSymbol]);
+  }, [
+    repayAmount,
+    withdrawAmount,
+    loanDecimals,
+    collateralDecimals,
+    loanBalance,
+    position,
+    oraclePrice,
+    marketLltv,
+    marketBorrowData,
+    isConnected,
+    loanSymbol,
+    collateralSymbol,
+  ]);
 
   // --- Dynamic CTA ---
 
@@ -251,20 +303,38 @@ export function useMarketPosition(market: MarketInfo) {
     const steps: TxStep[] = [];
     const hasCollateral = collateralAmount && parseFloat(collateralAmount) > 0;
     const hasBorrow = borrowAmount && parseFloat(borrowAmount) > 0;
-    const collateralParsed = hasCollateral ? (() => { try { return parseTokenAmount(collateralAmount, collateralDecimals); } catch { return 0n; } })() : 0n;
+    const collateralParsed = hasCollateral
+      ? (() => {
+          try {
+            return parseTokenAmount(collateralAmount, collateralDecimals);
+          } catch {
+            return 0n;
+          }
+        })()
+      : 0n;
 
     if (hasCollateral) {
       const needsApprove = collateralAllowance === null || collateralParsed > collateralAllowance;
       if (needsApprove) {
         steps.push({ label: 'Approve', description: `Approve ${collateralSymbol} to Morpho` });
       }
-      steps.push({ label: 'Supply', description: `Supply ${collateralAmount} ${collateralSymbol} collateral` });
+      steps.push({
+        label: 'Supply',
+        description: `Supply ${collateralAmount} ${collateralSymbol} collateral`,
+      });
     }
     if (hasBorrow) {
       steps.push({ label: 'Borrow', description: `Borrow ${borrowAmount} ${loanSymbol}` });
     }
     return steps;
-  }, [collateralAmount, borrowAmount, collateralDecimals, collateralAllowance, collateralSymbol, loanSymbol]);
+  }, [
+    collateralAmount,
+    borrowAmount,
+    collateralDecimals,
+    collateralAllowance,
+    collateralSymbol,
+    loanSymbol,
+  ]);
 
   const repayTxSteps: TxStep[] = useMemo(() => {
     const steps: TxStep[] = [];
@@ -272,7 +342,13 @@ export function useMarketPosition(market: MarketInfo) {
     const hasWithdraw = withdrawAmount && parseFloat(withdrawAmount) > 0;
 
     if (hasRepay) {
-      const repayParsed = (() => { try { return parseTokenAmount(repayAmount, loanDecimals); } catch { return 0n; } })();
+      const repayParsed = (() => {
+        try {
+          return parseTokenAmount(repayAmount, loanDecimals);
+        } catch {
+          return 0n;
+        }
+      })();
       const needsApprove = loanAllowance === null || repayParsed > loanAllowance;
       if (needsApprove) {
         steps.push({ label: 'Approve', description: `Approve ${loanSymbol} to Morpho` });
@@ -280,7 +356,10 @@ export function useMarketPosition(market: MarketInfo) {
       steps.push({ label: 'Repay', description: `Repay ${repayAmount} ${loanSymbol}` });
     }
     if (hasWithdraw) {
-      steps.push({ label: 'Withdraw', description: `Withdraw ${withdrawAmount} ${collateralSymbol}` });
+      steps.push({
+        label: 'Withdraw',
+        description: `Withdraw ${withdrawAmount} ${collateralSymbol}`,
+      });
     }
     return steps;
   }, [repayAmount, withdrawAmount, loanDecimals, loanAllowance, loanSymbol, collateralSymbol]);
@@ -316,7 +395,11 @@ export function useMarketPosition(market: MarketInfo) {
     }
   }, [maxRepayAmount]);
   useEffect(() => {
-    if (!withdrawDefaultSet.current && maxWithdrawCollateral !== null && maxWithdrawCollateral > 0) {
+    if (
+      !withdrawDefaultSet.current &&
+      maxWithdrawCollateral !== null &&
+      maxWithdrawCollateral > 0
+    ) {
       setWithdrawAmount(Math.min(0.05, maxWithdrawCollateral).toString());
       withdrawDefaultSet.current = true;
     }
@@ -324,112 +407,197 @@ export function useMarketPosition(market: MarketInfo) {
 
   // --- Data fetching ---
 
-  const fetchBalances = useCallback(async (silent = false) => {
-    if (!address || !loanToken || !collateralToken) return;
-    if (!silent) setStatus('Fetching balances...', 'processing');
+  const fetchBalances = useCallback(
+    async (silent = false) => {
+      if (!address || !loanToken || !collateralToken) return;
+      if (!silent) setStatus('Fetching balances...', 'processing');
 
-    try {
-      const results = await withRetry(() =>
-        publicClient.multicall({
-          contracts: [
-            { address: collateralToken, abi: ERC20_ABI, functionName: 'balanceOf', args: [address as `0x${string}`] },
-            { address: loanToken, abi: ERC20_ABI, functionName: 'balanceOf', args: [address as `0x${string}`] },
-            { address: collateralToken, abi: ERC20_ABI, functionName: 'allowance', args: [address as `0x${string}`, MORPHO_CORE_ADDRESS] },
-            { address: loanToken, abi: ERC20_ABI, functionName: 'allowance', args: [address as `0x${string}`, MORPHO_CORE_ADDRESS] },
-          ],
-        })
-      );
-
-      const [collBalResult, loanBalResult, collAllowResult, loanAllowResult] = results;
-      if (collBalResult.status === 'success') setCollateralBalance(collBalResult.result as bigint);
-      if (loanBalResult.status === 'success') setLoanBalance(loanBalResult.result as bigint);
-      if (collAllowResult.status === 'success') setCollateralAllowance(collAllowResult.result as bigint);
-      if (loanAllowResult.status === 'success') setLoanAllowance(loanAllowResult.result as bigint);
-
-      if (!silent && collBalResult.status === 'success' && loanBalResult.status === 'success') {
-        setStatus(`${collateralSymbol}: ${formatTokenAmount(collBalResult.result as bigint, collateralDecimals)}, ${loanSymbol}: ${formatTokenAmount(loanBalResult.result as bigint, loanDecimals)}`, 'info');
-      }
-    } catch (error) {
-      console.error(error);
-      if (!silent) setStatus('Failed to fetch balances.', 'error');
-    }
-  }, [address, loanToken, collateralToken, publicClient, collateralSymbol, loanSymbol, collateralDecimals, loanDecimals, setStatus]);
-
-  const fetchPosition = useCallback(async (silent = false) => {
-    if (!address || !marketId || !marketParamsArg || !oracleAddress) return;
-    if (!silent) setStatus('Fetching position...', 'processing');
-
-    try {
-      const results = await withRetry(() =>
-        publicClient.multicall({
-          contracts: [
-            { address: MORPHO_CORE_ADDRESS, abi: MORPHO_CORE_ABI, functionName: 'position', args: [marketId, address as `0x${string}`] },
-            { address: MORPHO_CORE_ADDRESS, abi: MORPHO_CORE_ABI, functionName: 'market', args: [marketId] },
-            { address: oracleAddress, abi: MORPHO_ORACLE_ABI, functionName: 'price' },
-          ],
-        })
-      );
-
-      const [positionResult, marketResult, priceResult] = results;
-
-      if (positionResult.status !== 'success' || marketResult.status !== 'success' || priceResult.status !== 'success') {
-        throw new Error('One or more multicall results failed');
-      }
-
-      const [supplyShares, borrowShares, collateral] = positionResult.result as [bigint, bigint, bigint];
-      setPosition({ supplyShares, borrowShares, collateral });
-
-      const price = priceResult.result as bigint;
-      setOraclePrice(price);
-
-      const [, , totalBorrowAssets, totalBorrowShares] = marketResult.result as [bigint, bigint, bigint, bigint, bigint, bigint];
-      setMarketBorrowData({ totalAssets: totalBorrowAssets, totalShares: totalBorrowShares });
-
-      if (price === 0n || collateral === 0n) {
-        setHealthFactor(null);
-        setLiquidationPrice(null);
-      } else if (borrowShares > 0n) {
-        const hf = computeHealthFactor(
-          collateral, borrowShares, price, marketLltv,
-          totalBorrowAssets, totalBorrowShares,
+      try {
+        const results = await withRetry(() =>
+          publicClient.multicall({
+            contracts: [
+              {
+                address: collateralToken,
+                abi: ERC20_ABI,
+                functionName: 'balanceOf',
+                args: [address as `0x${string}`],
+              },
+              {
+                address: loanToken,
+                abi: ERC20_ABI,
+                functionName: 'balanceOf',
+                args: [address as `0x${string}`],
+              },
+              {
+                address: collateralToken,
+                abi: ERC20_ABI,
+                functionName: 'allowance',
+                args: [address as `0x${string}`, MORPHO_CORE_ADDRESS],
+              },
+              {
+                address: loanToken,
+                abi: ERC20_ABI,
+                functionName: 'allowance',
+                args: [address as `0x${string}`, MORPHO_CORE_ADDRESS],
+              },
+            ],
+          }),
         );
-        setHealthFactor(hf);
-        const liqPrice = computeLiquidationPrice(
-          collateral, borrowShares, marketLltv,
-          totalBorrowAssets, totalBorrowShares,
-        );
-        setLiquidationPrice(liqPrice);
-      } else {
-        setHealthFactor(null);
-        setLiquidationPrice(null);
-      }
 
-      if (!silent) {
-        setStatus(
-          `Collateral: ${formatTokenAmount(collateral, collateralDecimals)} ${collateralSymbol}, Borrows: ${formatTokenAmount(borrowShares, 18)} shares`,
-          'info'
-        );
+        const [collBalResult, loanBalResult, collAllowResult, loanAllowResult] = results;
+        if (collBalResult.status === 'success')
+          setCollateralBalance(collBalResult.result as bigint);
+        if (loanBalResult.status === 'success') setLoanBalance(loanBalResult.result as bigint);
+        if (collAllowResult.status === 'success')
+          setCollateralAllowance(collAllowResult.result as bigint);
+        if (loanAllowResult.status === 'success')
+          setLoanAllowance(loanAllowResult.result as bigint);
+
+        if (!silent && collBalResult.status === 'success' && loanBalResult.status === 'success') {
+          setStatus(
+            `${collateralSymbol}: ${formatTokenAmount(collBalResult.result as bigint, collateralDecimals)}, ${loanSymbol}: ${formatTokenAmount(loanBalResult.result as bigint, loanDecimals)}`,
+            'info',
+          );
+        }
+      } catch (error) {
+        console.error(error);
+        if (!silent) setStatus('Failed to fetch balances.', 'error');
       }
-    } catch (error) {
-      console.error(error);
-      // Preserve existing position data on error — don't zero out
-      if (!silent) setStatus('Failed to fetch position. Retrying...', 'error');
-    }
-  }, [address, marketId, marketParamsArg, oracleAddress, publicClient, marketLltv, collateralDecimals, collateralSymbol, setStatus]);
+    },
+    [
+      address,
+      loanToken,
+      collateralToken,
+      publicClient,
+      collateralSymbol,
+      loanSymbol,
+      collateralDecimals,
+      loanDecimals,
+      setStatus,
+    ],
+  );
+
+  const fetchPosition = useCallback(
+    async (silent = false) => {
+      if (!address || !marketId || !marketParamsArg || !oracleAddress) return;
+      if (!silent) setStatus('Fetching position...', 'processing');
+
+      try {
+        const results = await withRetry(() =>
+          publicClient.multicall({
+            contracts: [
+              {
+                address: MORPHO_CORE_ADDRESS,
+                abi: MORPHO_CORE_ABI,
+                functionName: 'position',
+                args: [marketId, address as `0x${string}`],
+              },
+              {
+                address: MORPHO_CORE_ADDRESS,
+                abi: MORPHO_CORE_ABI,
+                functionName: 'market',
+                args: [marketId],
+              },
+              { address: oracleAddress, abi: MORPHO_ORACLE_ABI, functionName: 'price' },
+            ],
+          }),
+        );
+
+        const [positionResult, marketResult, priceResult] = results;
+
+        if (
+          positionResult.status !== 'success' ||
+          marketResult.status !== 'success' ||
+          priceResult.status !== 'success'
+        ) {
+          throw new Error('One or more multicall results failed');
+        }
+
+        const [supplyShares, borrowShares, collateral] = positionResult.result as [
+          bigint,
+          bigint,
+          bigint,
+        ];
+        setPosition({ supplyShares, borrowShares, collateral });
+
+        const price = priceResult.result as bigint;
+        setOraclePrice(price);
+
+        const [, , totalBorrowAssets, totalBorrowShares] = marketResult.result as [
+          bigint,
+          bigint,
+          bigint,
+          bigint,
+          bigint,
+          bigint,
+        ];
+        setMarketBorrowData({ totalAssets: totalBorrowAssets, totalShares: totalBorrowShares });
+
+        if (price === 0n || collateral === 0n) {
+          setHealthFactor(null);
+          setLiquidationPrice(null);
+        } else if (borrowShares > 0n) {
+          const hf = computeHealthFactor(
+            collateral,
+            borrowShares,
+            price,
+            marketLltv,
+            totalBorrowAssets,
+            totalBorrowShares,
+          );
+          setHealthFactor(hf);
+          const liqPrice = computeLiquidationPrice(
+            collateral,
+            borrowShares,
+            marketLltv,
+            totalBorrowAssets,
+            totalBorrowShares,
+          );
+          setLiquidationPrice(liqPrice);
+        } else {
+          setHealthFactor(null);
+          setLiquidationPrice(null);
+        }
+
+        if (!silent) {
+          setStatus(
+            `Collateral: ${formatTokenAmount(collateral, collateralDecimals)} ${collateralSymbol}, Borrows: ${formatTokenAmount(borrowShares, 18)} shares`,
+            'info',
+          );
+        }
+      } catch (error) {
+        console.error(error);
+        // Preserve existing position data on error — don't zero out
+        if (!silent) setStatus('Failed to fetch position. Retrying...', 'error');
+      }
+    },
+    [
+      address,
+      marketId,
+      marketParamsArg,
+      oracleAddress,
+      publicClient,
+      marketLltv,
+      collateralDecimals,
+      collateralSymbol,
+      setStatus,
+    ],
+  );
 
   // Keep refs current so the effect doesn't re-fire on callback identity changes
   const fetchBalancesRef = useRef(fetchBalances);
   const fetchPositionRef = useRef(fetchPosition);
-  useEffect(() => { fetchBalancesRef.current = fetchBalances; }, [fetchBalances]);
-  useEffect(() => { fetchPositionRef.current = fetchPosition; }, [fetchPosition]);
+  useEffect(() => {
+    fetchBalancesRef.current = fetchBalances;
+  }, [fetchBalances]);
+  useEffect(() => {
+    fetchPositionRef.current = fetchPosition;
+  }, [fetchPosition]);
 
   // Auto-fetch on mount, when market changes, and when tokens become available
   useEffect(() => {
     if (address && isReady && selectedMarketKey && loanToken && collateralToken) {
-      Promise.all([
-        fetchBalancesRef.current(true),
-        fetchPositionRef.current(true),
-      ]).catch(() => {});
+      Promise.all([fetchBalancesRef.current(true), fetchPositionRef.current(true)]).catch(() => {});
     }
   }, [address, isReady, selectedMarketKey, loanToken, collateralToken]);
 
@@ -438,7 +606,8 @@ export function useMarketPosition(market: MarketInfo) {
   const getSdkMarket = useCallback(() => {
     if (!walletClient) throw new Error('Wallet not connected');
     if (!marketParamsArg) throw new Error('Market parameters are missing.');
-    if (selectedChain.id !== base.id) throw new Error('Morpho SDK actions are enabled on Base only.');
+    if (selectedChain.id !== base.id)
+      throw new Error('Morpho SDK actions are enabled on Base only.');
 
     const userAddress = getWalletClientAddress(walletClient);
     const marketParams = new MarketParams(marketParamsArg);
@@ -449,44 +618,76 @@ export function useMarketPosition(market: MarketInfo) {
     };
   }, [marketParamsArg, selectedChain.id, walletClient]);
 
-  const sendSdkAction = useCallback(async (
-    buildTx: (requirementSignature?: RequirementSignature) => Readonly<Transaction>,
-    getRequirements?: () => Promise<readonly MorphoRequirement[]>,
-  ) => {
-    if (!walletClient) throw new Error('Wallet not connected');
-    const userAddress = getWalletClientAddress(walletClient);
-    const requirementSignature = getRequirements
-      ? await resolveRequirements(await getRequirements(), walletClient, publicClient, userAddress, selectedChain)
-      : undefined;
-    return sendBuiltTx(walletClient, buildTx(requirementSignature), selectedChain);
-  }, [publicClient, selectedChain, walletClient]);
+  const sendSdkAction = useCallback(
+    async (
+      buildTx: (requirementSignature?: RequirementSignature) => Readonly<Transaction>,
+      getRequirements?: () => Promise<readonly MorphoRequirement[]>,
+    ) => {
+      if (!walletClient) throw new Error('Wallet not connected');
+      const userAddress = getWalletClientAddress(walletClient);
+      const requirementSignature = getRequirements
+        ? await resolveRequirements(
+            await getRequirements(),
+            walletClient,
+            publicClient,
+            userAddress,
+            selectedChain,
+          )
+        : undefined;
+      return sendBuiltTx(walletClient, buildTx(requirementSignature), selectedChain);
+    },
+    [publicClient, selectedChain, walletClient],
+  );
 
   const handleSupplyAndBorrow = async () => {
     if (!address || !marketParamsArg || !collateralToken) return;
 
-    const collErr = validateAmount(collateralAmount, collateralDecimals, collateralBalance ?? undefined);
-    if (collErr) { setStatus(`Collateral: ${collErr}`, 'error'); return; }
+    const collErr = validateAmount(
+      collateralAmount,
+      collateralDecimals,
+      collateralBalance ?? undefined,
+    );
+    if (collErr) {
+      setStatus(`Collateral: ${collErr}`, 'error');
+      return;
+    }
     const borrowErr = validateAmount(borrowAmount, loanDecimals);
-    if (borrowErr) { setStatus(`Borrow: ${borrowErr}`, 'error'); return; }
+    if (borrowErr) {
+      setStatus(`Borrow: ${borrowErr}`, 'error');
+      return;
+    }
 
     if (oraclePrice && oraclePrice > 0n && marketBorrowData) {
       const existingCollateral = position?.collateral ?? 0n;
       const newCollateral = parseTokenAmount(collateralAmount, collateralDecimals);
       const effectiveCollateral = existingCollateral + newCollateral;
-      const maxBorrowWithBuffer = computeMaxBorrow(
-        effectiveCollateral, oraclePrice, marketLltv,
-        position?.borrowShares ?? 0n, marketBorrowData.totalAssets, marketBorrowData.totalShares,
-      ) * BORROW_SAFETY_BUFFER / 1000n;
+      const maxBorrowWithBuffer =
+        (computeMaxBorrow(
+          effectiveCollateral,
+          oraclePrice,
+          marketLltv,
+          position?.borrowShares ?? 0n,
+          marketBorrowData.totalAssets,
+          marketBorrowData.totalShares,
+        ) *
+          BORROW_SAFETY_BUFFER) /
+        1000n;
       const requestedBorrow = parseTokenAmount(borrowAmount, loanDecimals);
       if (requestedBorrow > maxBorrowWithBuffer) {
         const maxFormatted = formatTokenAmount(maxBorrowWithBuffer, loanDecimals);
-        setStatus(`Borrow amount exceeds safe limit. Max ~${maxFormatted} ${loanSymbol} with this collateral.`, 'error');
+        setStatus(
+          `Borrow amount exceeds safe limit. Max ~${maxFormatted} ${loanSymbol} with this collateral.`,
+          'error',
+        );
         return;
       }
     }
 
     await executeTx(
-      { start: 'Supply & Borrow (approve + supply + borrow)...', error: 'Supply & Borrow failed. Please try again.' },
+      {
+        start: 'Supply & Borrow (approve + supply + borrow)...',
+        error: 'Supply & Borrow failed. Please try again.',
+      },
       async ({ setTxHash, setStatus }) => {
         const collAmount = parseTokenAmount(collateralAmount, collateralDecimals);
         const borrAmount = parseTokenAmount(borrowAmount, loanDecimals);
@@ -510,11 +711,21 @@ export function useMarketPosition(market: MarketInfo) {
   const handleSupplyOnly = async () => {
     if (!address || !marketParamsArg || !collateralToken) return;
 
-    const validationError = validateAmount(collateralAmount, collateralDecimals, collateralBalance ?? undefined);
-    if (validationError) { setStatus(validationError, 'error'); return; }
+    const validationError = validateAmount(
+      collateralAmount,
+      collateralDecimals,
+      collateralBalance ?? undefined,
+    );
+    if (validationError) {
+      setStatus(validationError, 'error');
+      return;
+    }
 
     await executeTx(
-      { start: 'Supplying collateral (approve + supply)...', error: 'Collateral supply failed. Please try again.' },
+      {
+        start: 'Supplying collateral (approve + supply)...',
+        error: 'Collateral supply failed. Please try again.',
+      },
       async ({ setTxHash, setStatus }) => {
         const amount = parseTokenAmount(collateralAmount, collateralDecimals);
         const { userAddress, sdkMarket } = getSdkMarket();
@@ -532,14 +743,20 @@ export function useMarketPosition(market: MarketInfo) {
     if (!address || !marketParamsArg) return;
 
     const validationError = validateAmount(borrowAmount, loanDecimals);
-    if (validationError) { setStatus(validationError, 'error'); return; }
+    if (validationError) {
+      setStatus(validationError, 'error');
+      return;
+    }
 
     if (maxBorrowRaw !== null) {
       const requestedBorrow = parseTokenAmount(borrowAmount, loanDecimals);
-      const safeMax = maxBorrowRaw * BORROW_SAFETY_BUFFER / 1000n;
+      const safeMax = (maxBorrowRaw * BORROW_SAFETY_BUFFER) / 1000n;
       if (requestedBorrow > safeMax) {
         const maxFormatted = formatTokenAmount(safeMax, loanDecimals);
-        setStatus(`Borrow limit: max ~${maxFormatted} ${loanSymbol} with existing collateral.`, 'error');
+        setStatus(
+          `Borrow limit: max ~${maxFormatted} ${loanSymbol} with existing collateral.`,
+          'error',
+        );
         return;
       }
     }
@@ -578,7 +795,10 @@ export function useMarketPosition(market: MarketInfo) {
     if (!address || !marketParamsArg || !loanToken) return;
 
     const validationError = validateAmount(repayAmount, loanDecimals, loanBalance ?? undefined);
-    if (validationError) { setStatus(validationError, 'error'); return; }
+    if (validationError) {
+      setStatus(validationError, 'error');
+      return;
+    }
 
     await executeTx(
       { start: 'Repaying (approve + repay)...', error: 'Repay failed. Please try again.' },
@@ -586,9 +806,10 @@ export function useMarketPosition(market: MarketInfo) {
         const amount = parseTokenAmount(repayAmount, loanDecimals);
         const { userAddress, sdkMarket } = getSdkMarket();
         const positionData = await sdkMarket.getPositionData(userAddress);
-        const repayAmountArgs = amount >= positionData.borrowAssets
-          ? { shares: positionData.borrowShares }
-          : { assets: amount };
+        const repayAmountArgs =
+          amount >= positionData.borrowAssets
+            ? { shares: positionData.borrowShares }
+            : { assets: amount };
         if ('shares' in repayAmountArgs && repayAmountArgs.shares === 0n) {
           setStatus('No debt to repay.');
           return;
@@ -607,7 +828,10 @@ export function useMarketPosition(market: MarketInfo) {
     if (!address || !marketParamsArg || !loanToken) return;
 
     await executeTx(
-      { start: 'Repaying all debt (shares-based)...', error: 'Repay All failed. Please try again.' },
+      {
+        start: 'Repaying all debt (shares-based)...',
+        error: 'Repay All failed. Please try again.',
+      },
       async ({ setTxHash, setStatus }) => {
         const { userAddress, sdkMarket } = getSdkMarket();
         const positionData = await sdkMarket.getPositionData(userAddress);
@@ -634,10 +858,16 @@ export function useMarketPosition(market: MarketInfo) {
     if (!address || !marketParamsArg) return;
 
     const validationError = validateAmount(withdrawAmount, collateralDecimals);
-    if (validationError) { setStatus(validationError, 'error'); return; }
+    if (validationError) {
+      setStatus(validationError, 'error');
+      return;
+    }
 
     await executeTx(
-      { start: `Withdrawing ${collateralSymbol} collateral...`, error: 'Collateral withdrawal failed. Please try again.' },
+      {
+        start: `Withdrawing ${collateralSymbol} collateral...`,
+        error: 'Collateral withdrawal failed. Please try again.',
+      },
       async ({ setTxHash, setStatus }) => {
         const amount = parseTokenAmount(withdrawAmount, collateralDecimals);
         const { userAddress, sdkMarket } = getSdkMarket();
@@ -656,15 +886,20 @@ export function useMarketPosition(market: MarketInfo) {
     if (!address || !position || isZero(position.collateral) || !marketParamsArg) return;
 
     await executeTx(
-      { start: `Withdrawing all ${collateralSymbol} collateral...`, error: 'Collateral withdrawal failed. Please try again.' },
+      {
+        start: `Withdrawing all ${collateralSymbol} collateral...`,
+        error: 'Collateral withdrawal failed. Please try again.',
+      },
       async ({ setTxHash, setStatus }) => {
         const { userAddress, sdkMarket } = getSdkMarket();
         const positionData = await sdkMarket.getPositionData(userAddress);
-        const tx = sdkMarket.withdrawCollateral({
-          amount: positionData.collateral,
-          userAddress,
-          positionData,
-        }).buildTx();
+        const tx = sdkMarket
+          .withdrawCollateral({
+            amount: positionData.collateral,
+            userAddress,
+            positionData,
+          })
+          .buildTx();
         const hash = await sendSdkAction(() => tx);
         setTxHash(hash);
         await publicClient.waitForTransactionReceipt({ hash });
@@ -680,22 +915,36 @@ export function useMarketPosition(market: MarketInfo) {
   const handleRepayAndWithdrawCollateral = async () => {
     if (!address || !marketParamsArg || !loanToken) return;
 
-    const repayValidationError = validateAmount(repayAmount, loanDecimals, loanBalance ?? undefined);
-    if (repayValidationError) { setStatus(repayValidationError, 'error'); return; }
+    const repayValidationError = validateAmount(
+      repayAmount,
+      loanDecimals,
+      loanBalance ?? undefined,
+    );
+    if (repayValidationError) {
+      setStatus(repayValidationError, 'error');
+      return;
+    }
 
     const withdrawValidationError = validateAmount(withdrawAmount, collateralDecimals);
-    if (withdrawValidationError) { setStatus(withdrawValidationError, 'error'); return; }
+    if (withdrawValidationError) {
+      setStatus(withdrawValidationError, 'error');
+      return;
+    }
 
     await executeTx(
-      { start: 'Repaying and withdrawing collateral...', error: 'Repay & Withdraw failed. Please try again.' },
+      {
+        start: 'Repaying and withdrawing collateral...',
+        error: 'Repay & Withdraw failed. Please try again.',
+      },
       async ({ setTxHash, setStatus }) => {
         const repayAssets = parseTokenAmount(repayAmount, loanDecimals);
         const withdrawParsed = parseTokenAmount(withdrawAmount, collateralDecimals);
         const { userAddress, sdkMarket } = getSdkMarket();
         const positionData = await sdkMarket.getPositionData(userAddress);
-        const repayAmountArgs = repayAssets >= positionData.borrowAssets
-          ? { shares: positionData.borrowShares }
-          : { assets: repayAssets };
+        const repayAmountArgs =
+          repayAssets >= positionData.borrowAssets
+            ? { shares: positionData.borrowShares }
+            : { assets: repayAssets };
         if ('shares' in repayAmountArgs && repayAmountArgs.shares === 0n) {
           setStatus('No debt to repay.');
           return;
@@ -732,31 +981,49 @@ export function useMarketPosition(market: MarketInfo) {
 
   return {
     // Inputs
-    collateralAmount, setCollateralAmount,
-    borrowAmount, setBorrowAmount,
-    repayAmount, setRepayAmount,
-    withdrawAmount, setWithdrawAmount,
+    collateralAmount,
+    setCollateralAmount,
+    borrowAmount,
+    setBorrowAmount,
+    repayAmount,
+    setRepayAmount,
+    withdrawAmount,
+    setWithdrawAmount,
 
     // Status
-    status, statusKind, txHash, isLoading, explorerUrl,
+    status,
+    statusKind,
+    txHash,
+    isLoading,
+    explorerUrl,
 
     // Position data
-    collateralBalance, loanBalance, position,
-    healthFactor, liquidationPrice,
-    oraclePrice, marketBorrowData,
+    collateralBalance,
+    loanBalance,
+    position,
+    healthFactor,
+    liquidationPrice,
+    oraclePrice,
+    marketBorrowData,
     currentDebtAssets,
 
     // Computed limits
-    maxRepayAmount, maxBorrowAmount, maxWithdrawCollateral,
+    maxRepayAmount,
+    maxBorrowAmount,
+    maxWithdrawCollateral,
 
     // Simulation & validation
     simulation,
-    borrowValidation, repayValidation,
-    borrowCtaLabel, repayCtaLabel,
-    borrowTxSteps, repayTxSteps,
+    borrowValidation,
+    repayValidation,
+    borrowCtaLabel,
+    repayCtaLabel,
+    borrowTxSteps,
+    repayTxSteps,
 
     // Actions
-    fetchBalances, fetchPosition,
+    fetchBalances,
+    fetchPosition,
     handleBorrowExecute,
     handleRepayExecute,
     handleRepayAll,

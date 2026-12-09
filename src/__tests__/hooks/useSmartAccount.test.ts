@@ -1,5 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+
 import { useSmartAccount } from '@/hooks/useSmartAccount';
 
 const mockSendTransaction = vi.fn();
@@ -48,7 +49,7 @@ describe('useSmartAccount', () => {
 
     const { result } = renderHook(() => useSmartAccount());
 
-    let response: { hash: string; wasBatched: boolean };
+    let response: Awaited<ReturnType<typeof result.current.sendBatchTransaction>>;
     await act(async () => {
       response = await result.current.sendBatchTransaction([
         { to: '0xaaa' as `0x${string}`, data: '0x01' as `0x${string}` },
@@ -77,6 +78,17 @@ describe('useSmartAccount', () => {
 
     expect(hash!).toBe('0xsinglehash');
     expect(mockSendTransaction).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns no hash for an empty batch without submitting a transaction', async () => {
+    const { result } = renderHook(() => useSmartAccount());
+
+    await expect(result.current.sendBatchTransaction([])).resolves.toEqual({
+      hash: undefined,
+      wasBatched: false,
+    });
+    expect(mockSendTransaction).not.toHaveBeenCalled();
+    expect(mockWaitForTransactionReceipt).not.toHaveBeenCalled();
   });
 
   it('sendBatchTransaction throws when wallet not connected', async () => {

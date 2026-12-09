@@ -1,7 +1,8 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React, { Suspense } from 'react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+
 import { marketsFixture } from '../fixtures/markets';
 
 const mockPush = vi.fn();
@@ -21,7 +22,11 @@ vi.mock('next/navigation', () => ({
 vi.mock('next/dynamic', () => ({
   default: () => {
     return function DynamicComponent(props: Record<string, unknown>) {
-      return React.createElement('div', { 'data-testid': 'market-operations-modal' }, `MarketOps: ${props.marketKey}`);
+      return React.createElement(
+        'div',
+        { 'data-testid': 'market-operations-modal' },
+        `MarketOps: ${props.marketKey}`,
+      );
     };
   },
 }));
@@ -64,15 +69,37 @@ vi.mock('@/hooks/useMarkets', () => ({
 vi.mock('framer-motion', () => ({
   motion: {
     button: ({ children, ...props }: Record<string, unknown>) => {
-      const { initial, animate, transition, whileHover, whileTap, ...rest } = props;
-      return React.createElement('button', rest as React.ButtonHTMLAttributes<HTMLButtonElement>, children as React.ReactNode);
+      const {
+        initial: _initial,
+        animate: _animate,
+        transition: _transition,
+        whileHover: _whileHover,
+        whileTap: _whileTap,
+        ...rest
+      } = props;
+      return React.createElement(
+        'button',
+        rest as React.ButtonHTMLAttributes<HTMLButtonElement>,
+        children as React.ReactNode,
+      );
     },
     div: ({ children, ...props }: Record<string, unknown>) => {
-      const { initial, animate, transition, exit, ...rest } = props;
-      return React.createElement('div', rest as React.HTMLAttributes<HTMLDivElement>, children as React.ReactNode);
+      const {
+        initial: _initial,
+        animate: _animate,
+        transition: _transition,
+        exit: _exit,
+        ...rest
+      } = props;
+      return React.createElement(
+        'div',
+        rest as React.HTMLAttributes<HTMLDivElement>,
+        children as React.ReactNode,
+      );
     },
   },
-  AnimatePresence: ({ children }: { children: React.ReactNode }) => React.createElement(React.Fragment, null, children),
+  AnimatePresence: ({ children }: { children: React.ReactNode }) =>
+    React.createElement(React.Fragment, null, children),
 }));
 
 import BorrowPage from '@/app/borrow/[[...params]]/page';
@@ -85,7 +112,7 @@ async function renderBorrowPage(segments?: string[]) {
       React.createElement(
         Suspense,
         { fallback: React.createElement('div', null, 'Loading...') },
-        React.createElement(BorrowPage, { params: paramsPromise } as any),
+        React.createElement(BorrowPage, { params: paramsPromise }),
       ),
     );
   });
@@ -120,21 +147,21 @@ describe('BorrowPage', () => {
   });
 
   it('URL with market key pre-opens side panel', async () => {
-    await renderBorrowPage(['8453', validMarkets[0].uniqueKey]);
+    await renderBorrowPage(['8453', validMarkets[0]!.uniqueKey]);
     expect(screen.getByText('Market Details')).toBeInTheDocument();
     expect(screen.getByTestId('market-operations-modal')).toBeInTheDocument();
   });
 
   it('close button navigates to /borrow', async () => {
     const user = userEvent.setup();
-    await renderBorrowPage(['8453', validMarkets[0].uniqueKey]);
+    await renderBorrowPage(['8453', validMarkets[0]!.uniqueKey]);
 
     await user.click(screen.getByText('Close'));
     expect(mockPush).toHaveBeenCalledWith('/borrow', expect.anything());
   });
 
   it('table and panel both render when market selected', async () => {
-    await renderBorrowPage(['8453', validMarkets[0].uniqueKey]);
+    await renderBorrowPage(['8453', validMarkets[0]!.uniqueKey]);
     expect(screen.getByText('cbBTC')).toBeInTheDocument();
     expect(screen.getByText('Market Details')).toBeInTheDocument();
   });

@@ -1,9 +1,12 @@
 'use client';
 
 import { motion } from 'framer-motion';
+
 import type { useMarkets } from '@/hooks/useMarkets';
+
 import { useChain } from '@/context/ChainContext';
 import { formatUsd, formatPercent, formatTokenAmount } from '@/lib/utils';
+
 import TableSkeleton from './ui/TableSkeleton';
 
 interface MarketTableProps {
@@ -14,7 +17,13 @@ interface MarketTableProps {
   error?: { message: string } | null;
 }
 
-export default function MarketTable({ markets, onSelect, selectedKey, loading, error }: MarketTableProps) {
+export default function MarketTable({
+  markets,
+  onSelect,
+  selectedKey,
+  loading,
+  error,
+}: MarketTableProps) {
   const compact = !!selectedKey;
   const { selectedChain } = useChain();
 
@@ -31,7 +40,10 @@ export default function MarketTable({ markets, onSelect, selectedKey, loading, e
   const cellPadding = compact ? 'px-3 py-2' : 'px-5 py-3.5';
 
   const headers = (
-    <div className={`grid ${compact ? 'gap-3' : 'gap-4'} ${headerPadding} border-b border-white/[0.05]`} style={{ gridTemplateColumns: '0.7fr 1fr 0.7fr 0.7fr 1fr 0.8fr 0.8fr 1fr' }}>
+    <div
+      className={`grid ${compact ? 'gap-3' : 'gap-4'} ${headerPadding} border-b border-white/[0.05]`}
+      style={{ gridTemplateColumns: '0.7fr 1fr 0.7fr 0.7fr 1fr 0.8fr 0.8fr 1fr' }}
+    >
       <span>Network</span>
       <span>Collateral</span>
       <span>Loan</span>
@@ -75,15 +87,28 @@ export default function MarketTable({ markets, onSelect, selectedKey, loading, e
               isSelected ? 'bg-accent/10 border-l-2 border-l-accent' : ''
             }`}
           >
-            <span className={`${cellText} text-muted-foreground truncate`}>{selectedChain.name}</span>
-            <span className={`${cellText} font-medium text-foreground truncate`}>{m.collateralAsset?.symbol ?? '-'}</span>
-            <span className={`${cellText} text-muted-foreground truncate`}>{m.loanAsset.symbol}</span>
-            <span className={`${cellText} font-mono text-muted-foreground text-right truncate`}>{lltvPercent}</span>
+            <span className={`${cellText} text-muted-foreground truncate`}>
+              {selectedChain.name}
+            </span>
+            <span className={`${cellText} font-medium text-foreground truncate`}>
+              {m.collateralAsset?.symbol ?? '-'}
+            </span>
+            <span className={`${cellText} text-muted-foreground truncate`}>
+              {m.loanAsset.symbol}
+            </span>
+            <span className={`${cellText} font-mono text-muted-foreground text-right truncate`}>
+              {lltvPercent}
+            </span>
             <span className={`${cellText} font-mono text-muted-foreground text-right truncate`}>
               {formatUsd(
                 (m.state?.supplyAssetsUsd ?? 0) +
-                Number(formatTokenAmount(BigInt(m.reallocatableLiquidityAssets ?? '0'), m.loanAsset.decimals)) *
-                (m.loanAsset.priceUsd ?? 0)
+                  Number(
+                    formatTokenAmount(
+                      BigInt(m.reallocatableLiquidityAssets ?? '0'),
+                      m.loanAsset.decimals,
+                    ),
+                  ) *
+                    (m.loanAsset.priceUsd ?? 0),
               )}
             </span>
             <span className={`${cellText} font-mono text-accent text-right truncate`}>
